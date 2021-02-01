@@ -30,7 +30,8 @@ const size_t n = 1024*100000;
 const int maxActivePagesPerGpu = 100; 
 const size_t pageSize=1024; // needs to be an exact divisor of n
 
-VirtualMultiArray<Particle> test(n,device,pageSize,maxActivePagesPerGpu);
+VirtualMultiArray<Particle> testArray(n,depot.requestGpus(),pageSize,maxActivePagesPerGpu);
+VirtualMultiArray<int> anotherTestArray(n,device,pageSize,maxActivePagesPerGpu);
 ```
 
 If sample class (Particle) costs 44 bytes per instance, then 100M elements need 4.5GB. Virtual array distributes data evenly to all graphics cards. So some asymmetric system setups may see overflowing data on one of cards to OS(Ubuntu?) paging system due to over-allocating in VRAM. I tested this only on three 2GB cards in same system. 
