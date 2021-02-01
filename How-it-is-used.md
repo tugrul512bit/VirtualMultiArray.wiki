@@ -1,6 +1,13 @@
 Currently (v1.0), it needs a vector of device objects that is created like:
 
 ```
+GraphicsCardSupplyDepot depot;
+std::vector<ClDevice> gpus = depot.requestGpus();
+```
+
+or
+
+```
 ClPlatform platform; // gets all platforms (nvidia, amd, intel, etc)
 std::vector<ClDevice> device;
 unsigned int n = platform.size();
