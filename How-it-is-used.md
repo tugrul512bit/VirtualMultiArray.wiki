@@ -23,12 +23,12 @@ for(unsigned int i=0;i<n;i++)
 then it is created like this:
 
 ```
+// usage on VRAM
 const size_t n = 1024*100000;
-const size_t pageSize=1024;
 
-// less = lowers performance. more = uses more RAM. 
-// RAM consumption = active pages * page size * object size * number of gpus * 4 (4: virtual gpus per gpu)
+// less = lowers performance. more = uses more RAM.
 const int maxActivePagesPerGpu = 100; 
+const size_t pageSize=1024; // needs to be an exact divisor of n
 
 VirtualMultiArray<Particle> test(n,device,pageSize,maxActivePagesPerGpu);
 ```
