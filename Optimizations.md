@@ -59,15 +59,33 @@ VirtualMultiArray<BothImageData> proImg(..);
 Since graphics cards have latency problems (not as bad as HDD but still worse than SSD), the access pattern should be as local as possible to do "tiled" computing, similar to the optimizations made for cuda/opencl kernels to be run in GPUs. So in some ways, it can be a lot faster:
 
 ```
-// 1000x1000 pixels Gaussian Blur (each pixel needs closest neighbor pixels values to compute blurring)
+// 1000x1000 pixels Gaussian Blur (each pixel needs 10 closest neighbor pixels values to compute blurring)
 
 // BAD (1x1000 pixels on each object)
-VirtualMultiArray<ScanLinesOfPixels> lines(1000 lines, 5 active pages..); // accesses VRAM through pcie frequently
+VirtualMultiArray<ScanLinesOfPixels> lines(1000 lines, 2 active pages..); // accesses VRAM through pcie frequently
+
+for(int i=.. rows..)
+{
+   auto row = lines.get(i); // not cached
+   last_row = lines.get(i-1); // not cached
+   the_row_before_that = lines.get(i-2); // not cached
+   ..
+   ninth_row_before = lines.get(i-) // not cached
+   tenth_row_before = lines.get(i-) // not cached
+}
 
 // Good (10x10 pixels on each object)
-VirtualMultiArray<TwoDimensionalPatchesOfPixels> tiles(10000 tiles, 20 active pages..);  // rarely needs VRAM with Z-order
-auto tile = tiles.get(x+y*tiles_per_dimension); // interior of each tile is computed for free
-// every neighbor of tile is cached as active pages if they are computed next
-// spatial locality
+VirtualMultiArray<TwoDimensionalPatchesOfPixels> tiles(10000 tiles, 20 active pages..);  // rarely needs VRAM
 
+for(int i=..)
+{
+   int z = zOrder[i];
+   auto tile = tiles.get(z); // interior of each tile is computed for free
+   // every neighbor of tile is cached as active pages if they are computed next
+   // spatial locality
+   for(...all 8 neighbor tiles of current tile...)
+   {
+        auto tile = tiles.get(z + offset2d); // all cached
+   }
+}
 ```
