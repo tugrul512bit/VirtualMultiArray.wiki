@@ -1,1 +1,3 @@
+It maps every element to an active page's element and maps every active page to a frozen page that is stored in a graphics card. Mapping is in interleaved order so that bandwidth from multiple pcie bridges is available when array accesses are multithreaded (and automatically thread-safe). Multiple frozen pages can be directed from same active page but multiple active pages can not point to same frozen page. Similarly multiple array elements can lead to same active page but multiple active pages can not contain same array element.
+
 ![Very simple, thin layer that uses no background thread (currently)](https://github.com/tugrul512bit/VirtualMultiArray/blob/main/benchmarkdiagram2.png)
