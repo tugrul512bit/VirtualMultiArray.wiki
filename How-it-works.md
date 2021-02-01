@@ -1,3 +1,5 @@
 It maps every element to an active page's element and maps every active page to a frozen page that is stored in a graphics card. Mapping is in interleaved order so that bandwidth from multiple pcie bridges is available when array accesses are multithreaded (and automatically thread-safe). Multiple frozen pages can be directed from same active page but multiple active pages can not point to same frozen page. Similarly multiple array elements can lead to same active page but multiple active pages can not contain same array element.
 
+There are 4 virtual gpus used for each physical gpu. This causes overlapped data transfers in multithreaded access and increases bandwidth. Setting X for active pages per gpu causes 4X total active pages per physical gpu. Indexing from user's side is seamless. An array index of 55123 may be on a GTX1080 while index of 55124 may access a RX6800 in same system.
+
 ![Very simple, thin layer that uses no background thread (currently)](https://github.com/tugrul512bit/VirtualMultiArray/blob/main/benchmarkdiagram2.png)
