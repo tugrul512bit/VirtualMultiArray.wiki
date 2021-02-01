@@ -1,15 +1,15 @@
 Currently (v1.0), it needs a vector of device objects that is created like:
 
 ```
-ClPlatform platform;
+ClPlatform platform; // gets all platforms (nvidia, amd, intel, etc)
 std::vector<ClDevice> device;
 unsigned int n = platform.size();
 for(unsigned int i=0;i<n;i++)
 {
-    ClDevice dev(platform.id(i));
-    auto dl = dev.generate();
+    ClDevice dev(platform.id(i)); // gets all gpus of a platform
+    auto dl = dev.generate();     // creates multiple single-device instances out of a multiple-device instance
     for(auto e:dl)
-    device.push_back(e);
+       device.push_back(e);       // add to the device vector
 }
 ```
 
@@ -18,7 +18,10 @@ then it is created like this:
 ```
 const size_t n = 1024*100000;
 const size_t pageSize=1024;
-const int maxActivePagesPerGpu = 100;
+
+// less = lowers performance. more = uses more RAM. 
+// RAM consumption = active pages * page size * object size * number of gpus * 4 (4: virtual gpus per gpu)
+const int maxActivePagesPerGpu = 100; 
 
 VirtualMultiArray<Particle> test(n,device,pageSize,maxActivePagesPerGpu);
 ```
