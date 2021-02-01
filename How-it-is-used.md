@@ -28,7 +28,7 @@ VirtualMultiArray<Particle> test(n,device,pageSize,maxActivePagesPerGpu);
 
 If sample class (Particle) costs 44 bytes per instance, then 100M elements need 4.5GB. Virtual array distributes data evenly to all graphics cards. So some asymmetric system setups may see overflowing data on one of cards to OS(Ubuntu?) paging system due to over-allocating in VRAM. I tested this only on three 2GB cards in same system. 
 
-Device, platform, etc objects automatically release OpenCL related memory when they are out of scope, so the virtual array needs to be in their scope. That's why I used "usingAllGraphicsCards" function:
+Device, platform, etc objects automatically release OpenCL related memory when they are out of scope, so the virtual array needs to be in their scope. "usingAllGraphicsCards" function was added to maintain scope during tests:
 
 ```
 	auto f = [&](std::vector<ClDevice> device){
