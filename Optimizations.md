@@ -70,8 +70,8 @@ for(int i=.. rows..)
    last_row = lines.get(i-1); // not cached
    the_row_before_that = lines.get(i-2); // not cached
    ..
-   ninth_row_before = lines.get(i-) // not cached
-   tenth_row_before = lines.get(i-) // not cached
+   ninth_row_before = lines.get(i-9) // not cached
+   tenth_row_before = lines.get(i-10) // not cached
 }
 
 // Good (10x10 pixels on each object)
