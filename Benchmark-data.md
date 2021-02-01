@@ -1,4 +1,5 @@
-`		// testing method                      object size   throughput    page size    cpu threads       total objects     active pages per gpu   RAM   VRAM
+```
+		// testing method                      object size   throughput    page size    cpu threads       total objects     active pages per gpu   RAM   VRAM
 		// uniform distribution random access  44 bytes      3.1   MB/s    128 objects  8                 100k              4
 		// uniform distribution random access  4kB           676.5 MB/s    1   object   8                 100k              4
 		// serial access per thread            4kB           496.4 MB/s    1   object   8                 100k              4
@@ -16,4 +17,5 @@
 		// interleaved threading per object    44 bytes      236.1  MB/s   1k  objects  8                 100M              1000                   1GB   4.5GB
 		// interleaved threading per object    44 bytes      139.5  MB/s   32  objects  8                 100M              1000                   700MB 4.5GB
 		// interleaved threading per object    44 bytes      153.6  MB/s   32  objects  8                 100M              100                    500MB 4.5GB
-		// interleaved threading per object    4kB           2474.0 MB/s   32  objects  8                 1M                5                      400MB 4.2GB`
+		// interleaved threading per object    4kB           2474.0 MB/s   32  objects  8                 1M                5                      400MB 4.2GB
+```
