@@ -56,4 +56,18 @@ VirtualMultiArray<ProcessedImageData> pro(..);
 VirtualMultiArray<BothImageData> proImg(..); 
 ```
 
-Since graphics cards have latency problems (although less than HDD but much more than SSD), the access pattern should be as local as possible.
+Since graphics cards have latency problems (not as bad as HDD but still worse than SSD), the access pattern should be as local as possible to do "tiled" computing, similar to the optimizations made for cuda/opencl kernels to be run in GPUs. So in some ways, it can be a lot faster:
+
+```
+// 1000x1000 pixels Gaussian Blur (each pixel needs closest neighbor pixels values to compute blurring)
+
+// BAD (1x1000 pixels on each object)
+VirtualMultiArray<ScanLinesOfPixels> lines(1000 lines, 5 active pages..); // accesses VRAM through pcie frequently
+
+// Good (10x10 pixels on each object)
+VirtualMultiArray<TwoDimensionalPatchesOfPixels> tiles(10000 tiles, 20 active pages..);  // rarely needs VRAM with Z-order
+auto tile = tiles.get(x+y*tiles_per_dimension); // interior of each tile is computed for free
+// every neighbor of tile is cached as active pages if they are computed next
+// spatial locality
+
+```
