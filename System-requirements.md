@@ -1,7 +1,7 @@
 * At least one **graphics card** that supports **OpenCL 1.2** and has a dedicated VRAM. Any combo including Nvdiai+Amd should work.
 
 * C++17 compiler option enabled (C++1y dialect for g++ compiler)
-* OpenMP enabled ("gomp" library for g++ linker)
+* for the multi-threaded benchmark in main.cpp, OpenMP is needed ("gomp" library for g++ linker)
 
 * Some RAM that can hold active pages
 * * total number of active pages = (number of active pages per gpu instance) * (number of gpus) * (4 instances per gpu) * (page size) * sizeof(your_object)
