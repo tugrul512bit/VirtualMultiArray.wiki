@@ -26,3 +26,5 @@ Test system:
 // interleaved threading per object    44 bytes      153.6  MB/s   32  objects  8                 100M              100                    500MB 4.5GB
 // interleaved threading per object    4kB           2474.0 MB/s   32  objects  8                 1M                5                      400MB 4.2GB
 ```
+
+This virtual array is not meant for basic data types like int, float, etc. Only 4-byte access is not efficient due to software-side API latencies and pcie copy latencies. While a 44byte particle object achieves 140-150MB/s, "int" data type only achieves 300MB/s despite being 1/10 size. The bigger the object, the better the efficiency.
