@@ -1,8 +1,9 @@
+Mandelbrot set: https://medium.com/farouk-ounanes-home-on-the-internet/mandelbrot-set-in-c-from-scratch-c7ad6a1bf2d9
 Blur algorithm: https://www.geeksforgeeks.org/gaussian-filter-generation-c/
-
 Recursive Z-order pattern: https://stackoverflow.com/questions/19214368/given-a-2d-array-convert-to-z-order
 
-
+Paging: every page contains 4 rows of pixels
+Computing: pixel indexing is in z-order
 
 ```
 #include "GraphicsCardSupplyDepot.h"
