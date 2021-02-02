@@ -1,17 +1,6 @@
 This is worst case due to the randomness defeating the caching of active pages. Only 3-5 MB/s for "DoctorInfo" class below:
 
 ```
-// author: huseyin tugrul buyukisik
-// Virtual Object Array that uses all graphics cards in system as storage
-// to achieve seamless concurrent access to all elements
-// example: 4.5GB "Particle" array distributed to 3 graphics cards, each serving 1.5GB of its VRAM
-//                 RAM only used for paging system, it can be altered to use more/less of it (number of active pages parameter)
-// v1.0:
-//		only get() set() methods, no defragmentation, no prefetching
-//		array size needs to be integer multiple of page size
-//		object size can be anything (4kB object size makes random access performance much better than an average SSD)
-//									(44byte object needs sequential access to be fast)
-
 #include "GraphicsCardSupplyDepot.h"
 #include "VirtualMultiArray.h"
 
