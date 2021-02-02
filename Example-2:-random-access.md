@@ -92,7 +92,7 @@ struct DoctorInfo
 };
 ```
 
-This gets 15x more bandwidth(50MB/s in my system). Size of DoctorInfo with autobiography field is 3260 bytes and it is not an exact power of 2. Having power-of-2 sized objects is better for memory layout:
+This (with ```pageSize=1```) gets 15x more bandwidth(50MB/s in my system). Size of DoctorInfo with autobiography field is 3260 bytes and it is not an exact power of 2. Having power-of-2 sized objects is better for memory layout:
 
 ```
 struct DoctorInfo
@@ -113,4 +113,4 @@ struct DoctorInfo
 };
 ```
 
-Result is 77MB/s which is 54% higher than 3260-byte version despite the 25% extra data. 
+Result is 77MB/s which is 54% higher than 3260-byte version despite the 25% extra data.  (```pageSize=1```)
