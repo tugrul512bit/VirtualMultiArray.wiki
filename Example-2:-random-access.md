@@ -100,4 +100,4 @@ struct DoctorInfo
 };
 ```
 
-This (with ```pageSize=1```) gets 15x more bandwidth(50MB/s in my system).
+This (with ```pageSize=1```) gets 10x more bandwidth(50MB/s in my system).
