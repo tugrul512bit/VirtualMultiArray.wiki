@@ -41,19 +41,22 @@ for(...)
 
 ```
 
-So, a simple dual-array usage can reduce performance of big object to 25% of its original value. To overcome this issue, relevant objects should be joined into a bigger object like this:
+So, a simple dual-array usage can reduce performance of big object to 25% of its original value. To overcome this issue, relevant objects with same operation (all read-only, all write-only, not mixed) should be joined into a bigger object like this:
 
 
 ```
 VirtualMultiArray<float> x(..),y(..),z(..); // BAD
 VirtualMultiArray<Coordinate3D> xyz(..); // Good
+```
 
-// BAD
-VirtualMultiArray<RawImageData> img(..); 
-VirtualMultiArray<ProcessedImageData> pro(..); 
+But not when they trade values between neighboring pixels:
 
 // Good
-VirtualMultiArray<BothImageData> proImg(..); 
+VirtualMultiArray<RawImageData> imgSource(..); // uniform reading
+VirtualMultiArray<ProcessedImageData> imgDestination(..);  // uniform writing
+
+// BAD
+VirtualMultiArray<BothImageData> srcDst(..);  // reading invalidates writing, writing invalidates reading, through pcie which is slow
 ```
 
 Since graphics cards have latency problems (not as bad as HDD but still worse than SSD), the access pattern should be as local as possible to do "tiled" computing, similar to the optimizations made for cuda/opencl kernels to be run in GPUs. So in some ways, it can be a lot faster:
