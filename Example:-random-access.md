@@ -1,4 +1,4 @@
-This is worst case due to the randomness defeating the caching of active pages. Only 3-5 MB/s for "DoctorInfo" class below:
+This is worst case due to the randomness defeating the caching of active pages. Only ~15 MB/s for "DoctorInfo" class below:
 
 ```
 #include "GraphicsCardSupplyDepot.h"
@@ -100,4 +100,4 @@ struct DoctorInfo
 };
 ```
 
-This (with ```pageSize=1```) gets 10x more bandwidth(50MB/s in my system).
+This (with ```pageSize=1```) gets more bandwidth(~180MB/s for 2xK420 + 1xGT1030).
