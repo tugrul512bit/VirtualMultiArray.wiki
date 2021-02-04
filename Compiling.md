@@ -6,4 +6,4 @@ Linking part looks like this:
 
 g++ -L/usr/local/cuda/lib64 -o "your_app_name"  ./src/foo.o   -lOpenCL -lpthread -lgomp
 
-Both g++7 - g++10 can run it.
+Both g++7 - g++10 can run it. For AMD/Intel cards, lib64 file may be in another directory or even have a different name.
