@@ -1,6 +1,6 @@
 Test system:
 
-* GT1030 (2GB), 2x K420 (2GB)
+* GT1030 (2GB, 4x v2.0 pcie lanes), K420 (2GB, 8x v2.0 pcie lanes), K420 (2GB, 4x v2.0/1.1 pcie lanes)
 * FX8150 (2.1GHz, no turbo)
 * 4GB RAM (1333MHz, single channel ddr3)
 * Ubuntu 18.04 LTS (g++ compiler for C++17)
