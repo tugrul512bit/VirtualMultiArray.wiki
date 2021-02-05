@@ -51,6 +51,7 @@ VirtualMultiArray<Coordinate3D> xyz(..); // Good
 
 But not when they trade values between neighboring pixels:
 
+```
 // Good
 VirtualMultiArray<RawImageData> imgSource(..); // uniform reading
 VirtualMultiArray<ProcessedImageData> imgDestination(..);  // uniform writing
