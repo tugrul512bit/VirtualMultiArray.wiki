@@ -27,7 +27,7 @@ std::vector<int> ratios={2,10,2}
 VirtualMultiArray<ArrayData<int>> data(..,..,..,..,ratios);
 ```
 
-To use only the last card in system and without any data-overlapping allowed:
+To use only the last card in system and without any multi-copying allowed (this lowers performance in multi-threaded access):
 
 ```
 GraphicsCardSupplyDepot depot;
