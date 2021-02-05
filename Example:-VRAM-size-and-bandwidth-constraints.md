@@ -35,3 +35,5 @@ GraphicsCardSupplyDepot depot;
 std::vector<int> ratios={0,0,1}
 VirtualMultiArray<ArrayData<int>> data(..,..,..,..,ratios);
 ```
+
+Default value of this parameter is {4,4,4...,4} that gives 4 virtual graphics cards for each physical card which enables 4 concurrent channels for data copy overlapping(for performance) and needs number-of-cards x 4 CPU threads to be fully efficient in sequential access.
