@@ -1,8 +1,8 @@
-Compiling part looks like this:
+Compile output from Nsight-Eclipse:
 
 g++ -std=c++1y -O3 -g3 -Wall -c -fmessage-length=0 -march=native -mavx -fopenmp -pthread -fPIC -MMD -MP -MF"src/foo.d" -MT"src/foo.d" -o "src/foo.o" "../src/foo.cpp"
 
-Linking part looks like this:
+Linking part:
 
 g++ -L/usr/local/cuda/lib64 -o "your_app_name"  ./src/foo.o   -lOpenCL -lpthread -lgomp
 
