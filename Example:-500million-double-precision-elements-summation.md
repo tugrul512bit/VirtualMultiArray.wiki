@@ -1,4 +1,6 @@
-Achieves ~390MB/s on development computer that has 3 pcie2.0 cards(with 4x,8x,4x lanes).
+With virtual array, this achieves ~390MB/s on development computer that has 3 pcie2.0 cards(with 4x,8x,4x lanes), staying responsive.
+
+Using std::vector and resizing it to 4GB(development computer has 4GB RAM + 4GB swap file on Ubuntu 18.04), same code achieves 16MB/s and becomes unresponsive.
 
 ```
 #include "GraphicsCardSupplyDepot.h"
