@@ -8,7 +8,7 @@ g++ -L/usr/local/cuda/lib64 -o "your_app_name"  ./src/foo.o   -lOpenCL -lpthread
 
 Both g++7 - g++10 can run it. For AMD/Intel cards, lib64 file may be in another directory or even have a different name.
 
-If you see this error message: ```‘VirtualMultiArray’ was not declared in this scope``` then its header is missing from include-lines (same as GraphicsCardSupplyDepot):
+If you see error messages: ```‘VirtualMultiArray’ was not declared in this scope``` or ```‘GraphicsCardSupplyDepot’ was not declared in this scope``` then their headers are missing from include-lines:
 
 ```
 #include "GraphicsCardSupplyDepot.h"
