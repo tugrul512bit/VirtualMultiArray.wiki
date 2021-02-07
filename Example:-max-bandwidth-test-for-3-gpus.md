@@ -4,7 +4,7 @@ Following program uses array of objects with object size of 120KB to push pcie b
 * card2: pcie v2.0 8x (theoretical maximum bandwidth: 4000 MB/s)
 * card3: pcie v2.0 4x (theoretical maximum bandwidth: 2000 MB/s)
 
-memMult parameter given to VirtualMultiArray constructor: {5 /* 4x pcie */, 10 /* 8x pcie */, 5 /* 4x pcie */}
+memMult parameter given to VirtualMultiArray constructor: ```{5 /* 4x pcie */, 10 /* 8x pcie */, 5 /* 4x pcie */}```
 
 **Achieved total bandwidth: 3510 MB/s**
 
