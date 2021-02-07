@@ -1,0 +1,64 @@
+Achieves ~390MB/s on development computer that has 3 pcie2.0 cards(with 4x,8x,4x lanes).
+
+```
+#include "GraphicsCardSupplyDepot.h"
+#include "VirtualMultiArray.h"
+
+// testing
+#include <iostream>
+
+
+int main(int argC, char ** argV)
+{
+		GraphicsCardSupplyDepot depot;
+
+		const size_t n = 500000000;
+		const size_t pageSize=100000;
+		const int maxActivePagesPerGpu = 1;
+
+		VirtualMultiArray<double> arr(n,depot.requestGpus(),pageSize,maxActivePagesPerGpu,{50,75,75});
+		//std::vector<double> arr;
+		//arr.resize(n);
+
+		std::chrono::milliseconds t1 =  std::chrono::duration_cast< std::chrono::milliseconds >(std::chrono::system_clock::now().time_since_epoch());
+
+		// development machine has 8 cores, but 7 gave best results (475MB/s) maybe due to pcie-related issues
+		#pragma omp parallel for num_threads(7)
+		for(size_t i=0;i<n;i++)
+		{
+			arr[i]=(double)i;
+			if(i%((size_t)(n/100.0f))==0)
+			{
+				std::cout<<(i/(float)n)*100.0f<<"%"<<std::endl;
+			}
+		}
+
+		for(int i=0;i<10;i++) std::cout<<"-------------"<<std::endl;
+
+		double sumTotal=0;
+		#pragma omp parallel for num_threads(7) reduction(+: sumTotal)
+		for(size_t j=0;j<8;j++)
+		{
+			double sum = 0.0;
+			const size_t i0 = j*(n/8);
+			const size_t i1 = i0+(n/8);
+			for(size_t i=i0;i<i1;i++)
+			{
+				double var = arr[i];
+				sum += var;
+				if(i%((size_t)(n/100.0f))==0)
+				{
+					std::cout<<(i/(float)n)*100.0f<<"%"<<std::endl;
+				}
+			}
+			sumTotal+=sum;
+		}
+		std::cout<<"sum from 1 to 500000000 = "<<sumTotal<<std::endl;
+		std::chrono::milliseconds t2 =  std::chrono::duration_cast< std::chrono::milliseconds >(std::chrono::system_clock::now().time_since_epoch());
+
+		std::cout<<(t2.count()-t1.count())<<"ms"<<std::endl;
+		std::cout<<((sizeof(double)*2.0*n/((t2.count()-t1.count())/1000.0))/1000000.0    )<<"MB/s "<<std::endl;
+
+	return 0;
+}
+```
