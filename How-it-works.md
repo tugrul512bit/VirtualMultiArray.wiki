@@ -2,4 +2,6 @@ It maps every element to an active page's element and maps every active page to 
 
 There are (by default) 4(or ```memMult``` parameter) virtual gpus used for each physical gpu. This causes overlapped data transfers in multithreaded access and increases bandwidth. Setting X for active pages per gpu causes 4X total active pages per physical gpu. Indexing is seamless. An array index of 55123 may be on a GTX1080 while index of 55124 may access a RX6800 in same system.
 
+When elements are only few byte sized, then increasing number of virtual gpus (```memMult={50,100,100,...}```) give better performance than increase caching per virtual gpu. When elements are bigger, both random-access and sequential access gain better performance by bigger pages and caching. Worst case scenario is using small elements (like ```char```) and doing really random (std::mt19937) accesses. Best case is sequential access from multiple threads using an element type that has sizeof 4kB - 128kB.
+
 ![Very simple, thin layer that uses no background thread (currently)](https://github.com/tugrul512bit/VirtualMultiArray/blob/main/benchmarkdiagram2.png)
