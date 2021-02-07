@@ -66,4 +66,4 @@ int main(int argC, char ** argV)
 }
 ```
 
-When object size (8 bytes for ```double``` on this test) is increased to 128kB (with only 20000-30000 elements in array), the bandwidth on same computer reaches 3500MB/s.
+When object size (8 bytes for ```double``` on this test) is increased to 128kB (with only 20000-30000 elements in array), the bandwidth on same computer reaches 3500MB/s (see https://github.com/tugrul512bit/VirtualMultiArray/wiki/Example:-max-bandwidth-test-for-3-gpus).
