@@ -1,4 +1,4 @@
-This is worst case due to the randomness defeating the caching of active pages. Only ~15 MB/s for "DoctorInfo" class below:
+This is worst case due to the random access pattern defeating the caching of active pages and object size being only 260 bytes. Only ~15 MB/s for "DoctorInfo" class below:
 
 ```
 #include "GraphicsCardSupplyDepot.h"
@@ -100,4 +100,4 @@ struct DoctorInfo
 };
 ```
 
-This (with ```pageSize=1```) gets more bandwidth(~180MB/s for 2xK420 + 1xGT1030).
+This (with ```pageSize=1```) gets more bandwidth(~180MB/s for 2xK420 + 1xGT1030). If object size is much bigger like 128kB, then bandwidth goes up to 3.5GB/s for development computer.
