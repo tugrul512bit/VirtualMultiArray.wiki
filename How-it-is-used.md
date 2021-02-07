@@ -9,6 +9,7 @@ then it is used like this:
 
 ```
 // usage on VRAM
+// needs to be integer-multiple of pageSize
 const size_t n = 1024*100000;
 
 // less = lowers performance. more = uses more RAM.
