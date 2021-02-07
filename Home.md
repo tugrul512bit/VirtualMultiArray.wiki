@@ -1,1 +1,25 @@
 VirtualMultiArray uses all graphics cards that support OpenCL to accomodate storage for virtual array of objects, in C++.
+
+On a system with just 4GB RAM (with half of it taken by developer tools, ides, etc), responsiveness is not lost when working on 4GB data:
+
+```
+GraphicsCardSupplyDepot depot;
+
+const size_t n = 500000000;
+const size_t pageSize=100000;
+const int maxActivePagesPerGpu = 1;
+
+// 50 opencl command queues per graphics card, interleaved on different page accesses
+// supports maximum 150(50+50+50) cpu threads (but not as effective since cards have only 1-2 async copy engines)
+// only 120MB RAM is used for paging (page size * sizeof(double) * (total command queues = 50+50+50))
+// 4GB data stored on 3 graphics cards
+VirtualMultiArray<double> arr(n,depot.requestGpus(),pageSize,maxActivePagesPerGpu,{50,50,50});
+
+#pragma omp parallel for
+for(size_t i=0;i<n;i++) 
+{ 
+    arr[i]=(double)i;
+}
+```
+
+it just works much faster than HDD but limited by only total vram size of system. ```{50,50,50}``` integer vector elements can be altered to tune data distribution ratio like ```{0,10,100}```, ```{1,2,1}``` etc which also equally affects bandwidth usage on cards. 1 means only 1 OpencL command queue for that card(similar to cuda-stream). 50 means 50 queues that independently do copies between host and device, possibly overlapping them to hide latencies.
