@@ -1,4 +1,4 @@
-Achieves ~390MB/s on development computer that has 3 pcie2.0 cards(with 4x,8x,4x lanes). When object size (8 bytes for ```double``` on this test) increases up to 128kB, the bandwidth on same computer reaches 3500MB/s.
+Achieves ~390MB/s on development computer that has 3 pcie2.0 cards(with 4x,8x,4x lanes). When object size (8 bytes for ```double``` on this test) increases up to 128kB(with only 20000-30000 elements), the bandwidth on same computer reaches 3500MB/s.
 
 ```
 #include "GraphicsCardSupplyDepot.h"
