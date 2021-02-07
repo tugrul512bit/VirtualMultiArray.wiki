@@ -22,7 +22,7 @@ int main(int argC, char ** argV)
 
 		std::chrono::milliseconds t1 =  std::chrono::duration_cast< std::chrono::milliseconds >(std::chrono::system_clock::now().time_since_epoch());
 
-		// development machine has 8 cores, but 7 gave best results (475MB/s) maybe due to pcie-related issues
+		// development machine has 8 cores, but 7 gave best results
 		#pragma omp parallel for num_threads(7)
 		for(size_t i=0;i<n;i++)
 		{
