@@ -9,4 +9,5 @@
 * * * so be careful when using ```memMult``` parameter (like ```{n1,n2,n3,..}```), ```{50,50,50}``` means 150 gpu instances
 * * VRAM usage only changes by number of elements of array (100M elements * 100 bytes per object = 10GB)
 * * * Equally distributed between graphics cards
+* * * * Or distributed with a ratio as described by ```memMult``` parameter: ```{100,10,1}``` means first card serves 100x vram, second serves 10x vram, last card serves 1x vram where 111x = total VRAM usage. (same as pcie bandwidth limiting 111x = total pcie bandwidth)
 
