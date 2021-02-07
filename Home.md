@@ -5,9 +5,9 @@ On a system with just 4GB RAM (with half of it taken by developer tools, ides, e
 ```
 GraphicsCardSupplyDepot depot;
 
-const size_t n = 500000000;
-const size_t pageSize=100000;
-const int maxActivePagesPerGpu = 1;
+const size_t n = 500000000; // integer multiple of pageSize
+const size_t pageSize=100000; // don't make this too big (if object size(like double here) is big too)
+const int maxActivePagesPerGpu = 1; // caching per virtual gpu
 
 // 50 opencl command queues per graphics card, interleaved on different page accesses
 // supports maximum 150(50+50+50) cpu threads (but not as effective since cards have only 1-2 async copy engines)
