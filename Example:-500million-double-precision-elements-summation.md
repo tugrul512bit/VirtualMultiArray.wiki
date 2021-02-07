@@ -1,4 +1,4 @@
-Achieves ~390MB/s on development computer that has 3 pcie2.0 cards(with 4x,8x,4x lanes). When object size (8 bytes for ```double``` on this test) increases up to 128kB(with only 20000-30000 elements), the bandwidth on same computer reaches 3500MB/s.
+Achieves ~390MB/s on development computer that has 3 pcie2.0 cards(with 4x,8x,4x lanes).
 
 ```
 #include "GraphicsCardSupplyDepot.h"
@@ -62,3 +62,5 @@ int main(int argC, char ** argV)
 	return 0;
 }
 ```
+
+When object size (8 bytes for ```double``` on this test) is increased to 128kB (with only 20000-30000 elements in array), the bandwidth on same computer reaches 3500MB/s.
