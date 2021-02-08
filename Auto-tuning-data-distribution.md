@@ -1,6 +1,6 @@
 When graphics cards in system have different amount of vram, their respective data share can be automatically chosen by ```VirtualMultiArray::MemMult::UseVramRatios``` parameter given to ```mem``` parameter of constructor of VirtualMultiArray.
 
-```
+```cpp
 VirtualMultiArray<Obj> data1(n,..,..,..,{1,1,1},VirtualMultiArray<Obj>::UseVramRatios);
 ```
 
