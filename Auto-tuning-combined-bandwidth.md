@@ -1,5 +1,7 @@
 The ```"PcieBandwidthBenchmarker.h"``` header includes PcieBandwidthBenchmarker class that benchmarks each physical card in system and finds their relative multiplier constants to maximize combined bandwidth for virtual array usage.
 
+User can choose amount of benchmark data to tune precision of measurement. Picking too high values (since it also tests main card that serves video-output for OS) causes buffer read/write errors. Development computer's 2GB main card had 1400MB room for benchmarking but just 128MB was good enough for tests.
+
 Usage:
 
 ```
