@@ -1,8 +1,10 @@
-VirtualMultiArray uses all graphics cards that support OpenCL to accomodate storage for virtual array of objects, in C++.
+VirtualMultiArray uses all graphics cards that support OpenCL to accomodate storage for virtual array of objects, in C++. Sometimes we don't have time to upgrade stuff or just all slots already filled and then there is that low-end graphics card doing nothing while coding. So why not leverage the economical advantages of some "virtual"ness while keeping a few write-cycles out of our SSD life span? Or just for fun? 
 
-On a system with just 4GB RAM (with half of it taken by developer tools, ides, etc), responsiveness is not lost when working on 4GB data:
 
-```
+Anyway, on a system with just 4GB RAM (with half of it taken by developer tools, ides, etc already), responsiveness is not lost when working on 4GB "seamless" data:
+
+```cpp
+
 GraphicsCardSupplyDepot depot;
 
 const size_t n = 500000000; // integer multiple of pageSize
