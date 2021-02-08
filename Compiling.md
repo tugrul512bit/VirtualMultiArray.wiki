@@ -10,7 +10,7 @@ Both g++7 - g++10 can run it. For AMD/Intel cards, lib64 file may be in another 
 
 If you see error messages: ```‘VirtualMultiArray’ was not declared in this scope``` or ```‘GraphicsCardSupplyDepot’ was not declared in this scope``` then their headers are missing from include-lines:
 
-```
+```cpp
 #include "GraphicsCardSupplyDepot.h"
 #include "VirtualMultiArray.h"
 ```
