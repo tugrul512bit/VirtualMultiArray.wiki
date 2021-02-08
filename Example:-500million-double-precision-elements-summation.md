@@ -2,7 +2,7 @@ With virtual array, this achieves ~390MB/s on development computer that has 3 pc
 
 Using std::vector and resizing it to 4GB(development computer has 4GB RAM + 4GB swap file on Ubuntu 18.04), same code achieves 16MB/s and system becomes unresponsive due to a slow HDD.
 
-```
+```cpp
 #include "GraphicsCardSupplyDepot.h"
 #include "VirtualMultiArray.h"
 
