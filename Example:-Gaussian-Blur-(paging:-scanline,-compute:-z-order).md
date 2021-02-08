@@ -8,7 +8,7 @@ Paging: every page contains 4 rows of pixels
 
 Computing: pixel indexing is in z-order
 
-```
+```cpp
 #include "GraphicsCardSupplyDepot.h"
 #include "VirtualMultiArray.h"
 
