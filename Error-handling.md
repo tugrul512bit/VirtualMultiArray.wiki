@@ -4,7 +4,7 @@ Currently only basic checks are included:
 
 - number of total virtual graphics card instances need to be less than or equal to number of pages
 
-```
+```cpp
 #include "GraphicsCardSupplyDepot.h"
 #include "VirtualMultiArray.h"
 
