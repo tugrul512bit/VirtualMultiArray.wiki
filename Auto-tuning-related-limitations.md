@@ -27,3 +27,4 @@ GT1030   (2GB-vram)    2.0 4x              1GB/s                 0.7GB/s        
 combined bandwidth                         5GB/s                 4GB/s                 2GB/s
 ```
 
+Efficiency of symmetrical or optimized gpu setups (bigger card plugged to faster bridge instead) may not be unaffected much.
