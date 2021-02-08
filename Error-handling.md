@@ -1,4 +1,4 @@
-Currently only basic checks are included for:
+Currently only basic checks are included:
 
 - number of elements needs to be integer-multiple of page size (in elements, not bytes)
 
