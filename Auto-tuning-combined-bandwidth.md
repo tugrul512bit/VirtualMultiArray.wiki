@@ -4,7 +4,7 @@ User can choose amount of benchmark data to tune precision of measurement. Picki
 
 Usage:
 
-```
+```cpp
 // user allows it to use 128MB per card during benchmark
 PcieBandwidthBenchmarker bench(128);
 
@@ -15,13 +15,13 @@ std::vector<int> multipliers = bench.bestBandwidth(2);
 
 Output array on development machine becomes ```{3,4,2}``` because slowest connection is on 3rd pcie bridge. Rest are scaled with their own data copying performances.
 
-```
+```cpp
 std::vector<int> multipliers = bench.bestBandwidth(10); // multipliers = { 15,20,10}
 ```
 
 Then it can be directly sent to constructor of VirtualMultiArray like this:
 
-```
+```cpp
 VirtualMultiArray<Obj> data(..,..,..,..,bench.bestBandwidth(2));
 ```
 
