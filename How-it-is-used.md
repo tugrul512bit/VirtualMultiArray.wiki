@@ -1,13 +1,13 @@
 Currently (v1.0), it needs a vector of device objects that is created like:
 
-```
+```cpp
 GraphicsCardSupplyDepot depot;
 std::vector<ClDevice> gpus = depot.requestGpus();
 ```
 
 then it is used like this:
 
-```
+```cpp
 // usage on VRAM
 // needs to be integer-multiple of pageSize
 const size_t n = 1024*100000;
@@ -25,7 +25,7 @@ If sample class (Particle) costs 44 bytes per instance, then 100M elements need 
 Device, platform, etc, all OpenCL-related objects automatically release memory when they are out of scope, so the virtual array needs to be in scope of GraphicsCardSupplyDepot object.
 
 It can also be used like a plain array:
-```
+```cpp
 VirtualMultiArray<Particle> testArray(....);
 
 testArray[1000]=Particle(); // setter
@@ -35,14 +35,14 @@ Particle p = testArray[1000]; // getter
 
 but not as
 
-```
+```cpp
 auto var = testArray[1000];
 ```
 
 because compiler thinks the intended value type is proxy class instead of "Particle". 
 
 Also not usable as
-```
+```cpp
 float xCoordinate = testArray[1000].xCoordinate;
 ``
 
