@@ -1,7 +1,7 @@
 Currently, there are only two auto-tuning related parameters for constructor of VirtualMultiArray. ```memMult``` and ```mem```. 
 
 If ```memMult``` parameter is given output of benchmarking:
-```
+```cpp
 PcieBandwidthBenchmarker bench;
 
 VirtualMultiArray<Obj> data(... bench.bestBandwidth(2),VirtualMultiArray<Obj>::MemMult::UseDefault);
