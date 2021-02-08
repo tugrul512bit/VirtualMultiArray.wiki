@@ -2,7 +2,7 @@ Mandelbrot set generation from: https://medium.com/farouk-ounanes-home-on-the-in
 
 Multithreaded color computations & writing to array, single threaded reading from array and writing to file.
 
-```
+```cpp
 
 #include "GraphicsCardSupplyDepot.h"
 #include "VirtualMultiArray.h"
