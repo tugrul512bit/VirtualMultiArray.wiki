@@ -14,12 +14,12 @@ int main(int argC, char ** argV)
 	GraphicsCardSupplyDepot depot;
 
 	const size_t n = 58;
-	const size_t pageSize=3; // deliberately chosen as non-integer divider of 58
-	const int maxActivePagesPerGpu = 1;
+	const size_t pageSize=3; // 58 = 19*pageSize + 1 !!!
+        const int maxActivePagesPerGpu = 1;
 
 	try
 	{
-                // deliberately chosen 60 gpu instances to raise exception
+                // deliberately chosen 60 gpu instances to raise exception (60>58/3)
                 VirtualMultiArray<char> img(n,depot.requestGpus(),pageSize,maxActivePagesPerGpu,{20,20,20});
 
 	}
