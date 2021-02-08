@@ -1,6 +1,6 @@
 This is worst case due to the random access pattern defeating the caching of active pages and object size being only 260 bytes. Only ~15 MB/s for "DoctorInfo" class below:
 
-```
+```cpp
 #include "GraphicsCardSupplyDepot.h"
 #include "VirtualMultiArray.h"
 
