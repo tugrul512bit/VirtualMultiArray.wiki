@@ -1,7 +1,7 @@
 Currently (v1.0), it needs a vector of device objects that is created like:
 
 ```cpp
- 
+// this object prepares OpenCL platforms and devices into same array to be used for data copies.
 GraphicsCardSupplyDepot depot;
 std::vector<ClDevice> gpus = depot.requestGpus();
 ```
