@@ -28,6 +28,9 @@ If bulk reads are perfectly matching with paging (start index = index % pageSize
 
 Bulk region can be any sized with any range but their methods are single-threaded so using too small page-size and too big bulk region creates too many recursion steps of methods. Since it is **tail-recursion**, C++ compiler (g++, visual C++, ...) can optimize it but still number of iterations increase and possibly slow the process.
 
+------------
+
+
 ### Some benchmark data:
 
 Test object:
@@ -95,6 +98,8 @@ for(size_t i=0;i<n;i+=elementsPerRead)
 
 - 40000 page elements, 500 elements per read = 1485 MB/s (10% better than 4000 page elements)
 
+--------------
+
 Concurrent reads+write test with pageSize=4000:
 
 ```cpp
@@ -122,3 +127,22 @@ for(size_t i=0;i<n;i+=elementsPerRead)
 5000 elements per read/write= 1550 MB/s (nearly same as read-only test)
 
 8000 elements (page+bulk size) = 2830 MB/s
+
+----------------------
+With a bigger object, a page size of 128-elements and only 128k-element array:
+
+```cpp
+struct Obj
+{
+	Obj(){}
+	Obj(size_t y){x=y;}
+	size_t x;
+	char data[1000];
+};
+```
+
+- 5 elements per read/write: 920 MB/s
+- 50 elements per read/write: 1950 MB/s
+- 128 elements per read/write: 2600 MB/s
+- 500 elements per read/write: 1330 MB/s
+- 1000 elements per read/write: 750 MB/s
