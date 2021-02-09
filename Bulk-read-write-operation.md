@@ -15,5 +15,9 @@ std::vector<Obj> result = vArray.readOnlyGetN(i,2)
 vArray.writeOnlySet(i,vec,1 /* vector index */, 1 /* number of elements to write */)
 ```
 
-- Bulk read/write operation is not atomic. User needs to take care of data consistency through explicit thread-safety now, if they are mixed with other get/set methods. 
-- Concurrent bulk reads are safe to use without any explicit thread-safety.
+## Consistency
+
+- Concurrent (non-overlapping) bulk write + bulk write: consistent
+- Concurrent (overlapping or not) bulk read + bulk read: no problem
+- Concurrent (overlapping) bulk write + read: explicit thread-safety needed
+- Concurrent (overlapped) bulk write + bulk write: explicit thread-safety needed
