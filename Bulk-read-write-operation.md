@@ -75,11 +75,13 @@ for(size_t i=0;i<n;i+=elementsPerRead)
 	}
 }
 ```
+- 5 elements per read = 277 MB/s
+
 - 50 elements per read = 894 MB/s
 
 - 500 elements per read = 1350 MB/s
 
-- 5000 elements per read = 1600 MB/s <--- sweet spot since page size = 4000
+- 5000 elements per read = 1600 MB/s <--- sweet spot since page size is 4000
 
 - 50000 elements per read = 650 MB/s
 
@@ -87,8 +89,36 @@ for(size_t i=0;i<n;i+=elementsPerRead)
 
 - Integer multiples of page (8000 elements) = 1750 MB/s
 
-- 8000 page elements, 8000 elements per read = 3160 MB/s
+- 8000 page elements, 8000 elements per read = 3160 MB/s 
 
 - 40000 page elements, 8000 elements per read = 2420 MB/s
 
 - 40000 page elements, 500 elements per read = 1485 MB/s (10% better than 4000 page elements)
+
+Concurrent reads+write test with pageSize=4000:
+
+```cpp
+#pragma omp parallel for num_threads(7)
+for(size_t i=0;i<n;i+=elementsPerRead)
+{
+	auto vec = data1.readOnlyGetN(i,elementsPerRead);
+	for(int k=0;k<elementsPerRead;k++)
+	{
+		if(vec[k].x != i+k)
+		{
+			std::cout<<"err!!"<<std::endl;
+		}
+	}
+	data2.writeOnlySetN(i,vec);
+}
+```
+
+5 elements per read/write   = 73 MB/s  (pcie overhead is in effect. 2x op per iteration = 1/2 bw)
+
+50 elements per read/write  = 362 MB/s (x4.95)
+
+500 elements per read/write = 854 MB/s (x2.36)
+
+5000 elements per read/write= 1550 MB/s (nearly same as read-only test)
+
+8000 elements (page+bulk size) = 2830 MB/s
