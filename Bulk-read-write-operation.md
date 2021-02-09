@@ -27,3 +27,68 @@ A bulk read/write operation may span over multiple pages and this causes multipl
 If bulk reads are perfectly matching with paging (start index = index % pageSize, range = pageSize), then there is no need to do any explicit thread-safety. 
 
 Bulk region can be any sized with any range but their methods are single-threaded so using too small page-size and too big bulk region creates too many recursion steps of methods. Since it is **tail-recursion**, C++ compiler (g++, visual C++, ...) can optimize it but still number of iterations increase and possibly slow the process.
+
+### Some benchmark data:
+
+Test object:
+```cpp
+struct Obj
+{
+	size_t x;
+	Obj(){}
+	Obj(size_t y){x=y;}
+};
+```
+
+Test array:
+```cpp
+VirtualMultiArray<Obj> data1(200000000,gpus,4000,5,{5 /* gt1030 */,10 /* k420 pcie 8x */,5 /* k420 pcie 4x */});
+```
+
+Scalar test:
+```cpp
+#pragma omp parallel for num_threads(7)
+for(size_t i=0;i<n;i++)
+{
+	Obj o=data1[i];
+	if(o.x!=i)
+	{
+		std::cout<<"!!!! err"<<std::endl;
+	}
+}
+```
+- result = 115 MB/s.
+
+Bulk read:
+```cpp
+#pragma omp parallel for num_threads(7)
+for(size_t i=0;i<n;i+=elementsPerRead)
+{	
+	auto vec = data1.readOnlyGetN(i,elementsPerRead);
+	for(int k=0;k<elementsPerRead;k++)
+	{
+
+		if(vec[k].x != i+k)
+		{
+			std::cout<<"err!!"<<std::endl;
+		}
+	}
+}
+```
+- 50 elements per read = 894 MB/s
+
+- 500 elements per read = 1350 MB/s
+
+- 5000 elements per read = 1600 MB/s <--- sweet spot since page size = 4000
+
+- 50000 elements per read = 650 MB/s
+
+- Perfectly overlapping pages with bulks (4000 elements per read, also matching starting index): 1930 MB/s
+
+- Integer multiples of page (8000 elements) = 1750 MB/s
+
+- 8000 page elements, 8000 elements per read = 3160 MB/s
+
+- 40000 page elements, 8000 elements per read = 2420 MB/s
+
+- 40000 page elements, 500 elements per read = 1485 MB/s (10% better than 4000 page elements)
