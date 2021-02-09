@@ -1,4 +1,5 @@
-With below methods, any number of elements can be written-to and read-from virtual array.
+With below methods, any number of elements can be written-to and read-from virtual array. This avoids more of locking latency and increases average bandwidth compared to reading/writing elements one by one.
+
 ```cpp
 std::vector<Obj> vec;
 vec.push_back(Obj(1));
@@ -13,3 +14,5 @@ std::vector<Obj> result = vArray.readOnlyGetN(i,2)
 // write only last element of vector to vArray
 vArray.writeOnlySet(i,vec,1 /* vector index */, 1 /* number of elements to write */)
 ```
+
+Bulk read/write operation is not atomic. User needs to take care of data consistency through explicit thread-safety now. Concurrent bulk reads are safe to use without any explicit thread-safety.
