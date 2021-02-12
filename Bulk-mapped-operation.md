@@ -15,18 +15,18 @@ With ```cpp VirtualMultiArray<T>::mappedReadWriteAccess(index,range,func,pinBuff
 
 int main(int argC, char ** argV)
 {
-		const size_t n = 1050;
-		const size_t pageSize=150;
-		const std::vector<int> gpuMultipliers ={1,0,0,0,0,};
-		const int maxActivePagesPerGpu = 1;
+	const size_t n = 1050;
+	const size_t pageSize=150;
+	const std::vector<int> gpuMultipliers ={1,0,0,0,0,};
+	const int maxActivePagesPerGpu = 1;
 
-		GraphicsCardSupplyDepot depot;
-		VirtualMultiArray<int> arr(n,depot.requestGpus(),pageSize,maxActivePagesPerGpu,gpuMultipliers);
-		arr.mappedReadWriteAccess(303,501,[](int * buf){
+	GraphicsCardSupplyDepot depot;
+	VirtualMultiArray<int> arr(n,depot.requestGpus(),pageSize,maxActivePagesPerGpu,gpuMultipliers);
+	arr.mappedReadWriteAccess(303,501,[](int * buf){
 
-			for(int i=303;i<303+501;i++)
-				buf[i]=i;
-		},false);
+		for(int i=303;i<303+501;i++)
+			buf[i]=i;
+	},false);
 
 		for(int i=250;i<850;i++)
 			std::cout<<i<<":"<<arr.get(i)<<std::endl;
