@@ -1,4 +1,4 @@
-With ```cpp VirtualMultiArray<T>::mappedReadWriteAccess(index,range,func,pinBuffer,read,write)``` method, user can further optimize element accesses such that data copies can be minimized for less latency and any number of operations can be done on region without any extra copying. Note that raw buffer access uses same index as the virtual array get/set methods, without performance penalty (possibly even faster than a plain buffer since it is 4096-aligned).
+With ```VirtualMultiArray<T>::mappedReadWriteAccess(index,range,func,pinBuffer,read,write)``` method, user can further optimize element accesses such that data copies can be minimized for less latency and any number of operations can be done on region without any extra copying. Note that raw buffer access uses same index as the virtual array get/set methods, without performance penalty (possibly even faster than a plain buffer since it is 4096-aligned).
 
 ```cpp
 
@@ -22,11 +22,15 @@ int main(int argC, char ** argV)
 
 	GraphicsCardSupplyDepot depot;
 	VirtualMultiArray<int> arr(n,depot.requestGpus(),pageSize,maxActivePagesPerGpu,gpuMultipliers);
+
+        bool read=true;
+        bool write=true;
+        bool pinned=false;
 	arr.mappedReadWriteAccess(303,501,[](int * buf){
 
 		for(int i=303;i<303+501;i++)
 			buf[i]=i;
-	},false);
+	},pinned,read,write);
 
 		for(int i=250;i<850;i++)
 			std::cout<<i<<":"<<arr.get(i)<<std::endl;
