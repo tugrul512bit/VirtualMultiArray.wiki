@@ -23,7 +23,7 @@ VirtualMultiArray<int> anotherTestArray(n,depot.requestGpus(),pageSize,maxActive
 
 If sample class (Particle) costs 44 bytes per instance, then 100M elements need 4.5GB. Virtual array distributes data evenly(or with custom ratio using last parameter(```memMult```) of VirtualMultiArray constructor) to all graphics cards. So some asymmetric system setups may see overflowing data on one of cards to OS(Ubuntu?) paging system due to over-allocating in VRAM. I tested this only on three 2GB cards in same system. 
 
-Device, platform, etc, all OpenCL-related objects automatically release memory when they are out of scope, so the virtual array needs to be in scope of GraphicsCardSupplyDepot object.
+Device, platform, etc, all OpenCL-related objects automatically release memory when they are out of scope (and destructed in the last surviving instance of VirtualMultiArray), so the virtual array **does not need** to be in scope of GraphicsCardSupplyDepot object.
 
 It can also be used like a plain array:
 ```cpp
