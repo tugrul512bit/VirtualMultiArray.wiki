@@ -1,4 +1,5 @@
-In this sample code, an (extremely) unoptimized nbody force calculation bandwidth is compared to a tiled version which uses readOnlyGetN() and writeOnlySetN() methods.
+In this sample code, an (extremely) unoptimized nbody force calculation bandwidth is compared to a tiled version which uses readOnlyGetN() and writeOnlySetN() methods. Note that same virtual array is used out of its original instance's scope since internal data is shared between
+all of its instances.
 
 ```cpp
 #include "GraphicsCardSupplyDepot.h"
@@ -11,7 +12,7 @@ In this sample code, an (extremely) unoptimized nbody force calculation bandwidt
 
 // this example is not meant for performance but simplicity
 // only for benchmarking bandwidth under multi-threaded access using different access methods
-// that's why AOS is chosen instead of SOA data. SOA would work much better for avx/sse & tiling
+// that's why AOS is chosen instead of SOA data. SOA with aligned buffers would work much better for avx/sse & tiling
 
 struct Force
 {
@@ -132,7 +133,8 @@ int main(int argC, char ** argV)
 		optimizedNbody.vmaParticle=arrParticle;
 		optimizedNbody.vmaForce=arrForce;
 	}
-	// now both nbody structs are sharing same data space with the other
+	// now both nbody structs are sharing same data space with the other 
+        // and original arrParticle/arrForce can be safely destructed; depot also can be destructed
 
 
 	std::cout<<"#################################################"<<std::endl;
@@ -143,7 +145,7 @@ int main(int argC, char ** argV)
 	std::chrono::milliseconds t2 =  std::chrono::duration_cast< std::chrono::milliseconds >(std::chrono::system_clock::now().time_since_epoch());
 	double timing1 = t2.count()-t1.count();
 	std::cout<<(timing1)<<"ms"<<std::endl;
-	std::cout<<(sizeof(Particle)*(size_t)n)*n/(timing1/1000.0)/1000000.0<<" MB/s"<<std::endl;
+	std::cout<<(sizeof(Particle)*(size_t)n)*n/(timing1/1000.0)/1000000.0<<" MB/s bandwidth"<<std::endl;
 	std::cout<<"#################################################"<<std::endl;
 	std::cout<<"#################################################"<<std::endl;
 
@@ -157,11 +159,11 @@ int main(int argC, char ** argV)
 	t2 =  std::chrono::duration_cast< std::chrono::milliseconds >(std::chrono::system_clock::now().time_since_epoch());
 	double timing2 = t2.count()-t1.count();
 	std::cout<<(timing2)<<"ms"<<std::endl;
-	std::cout<<(sizeof(Particle)*(size_t)n)*n/((timing2)/1000.0)/1000000.0<<" MB/s"<<std::endl;
+	std::cout<<(sizeof(Particle)*(size_t)n)*n/((timing2)/1000.0)/1000000.0<<" MB/s bandwidth"<<std::endl;
 	std::cout<<"#################################################"<<std::endl;
 	std::cout<<"#################################################"<<std::endl;
 
-	std::cout<<"Tiling vs unoptimized: "<<(timing1/timing2)<<"x bandwidth speedup"<<std::endl;
+	std::cout<<"Tiling vs unoptimized: "<<(timing1/timing2)<<"x reading bandwidth speedup"<<std::endl;
 
 	return 0;
 }
