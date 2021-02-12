@@ -1,17 +1,12 @@
 With ```VirtualMultiArray<T>::mappedReadWriteAccess(index,range,func,pinBuffer,read,write)``` method, user can further optimize element accesses such that data copies can be minimized for less latency and any number of operations can be done on region without any extra copying. Note that raw buffer access uses same index as the virtual array get/set methods, without performance penalty (possibly even faster than a plain buffer since it is 4096-aligned).
 
 ```cpp
-
 #include "GraphicsCardSupplyDepot.h"
 #include "VirtualMultiArray.h"
 #include "PcieBandwidthBenchmarker.h"
 
 // testing
 #include <iostream>
-#include "omp.h"
-
-
-
 
 int main(int argC, char ** argV)
 {
@@ -38,3 +33,11 @@ int main(int argC, char ** argV)
 }
 
 ```
+
+- user is responsible to not touch the mapped region concurrently by other threads with any other methods.
+
+- read: enables fetching data from virtual array before executing user function
+
+- write: enables writing data to virtual array after executing user function
+
+Number of page locking depends on size and start/end of region and is same with bulk read/write operations but user function runs on raw buffer so any number of read/write operations can be done, fast, with less number of lines than bulk read/write operation (especially when both reading and writing and especially when a pinned buffer is needed (currently mlock munlock of linux is supported for this part)).
