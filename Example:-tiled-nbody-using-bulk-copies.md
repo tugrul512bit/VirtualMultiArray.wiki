@@ -90,6 +90,7 @@ public:
 				// tiling 100x100 = fits in cache too
 
 				// bulk read
+                                // todo: make this shared between threads to do less reads, with help of "omp barrier"
 				auto pj = vmaParticle.readOnlyGetN(j,100);
 
 				#pragma omp declare reduction( + : Force : omp_out.x += omp_in.x, omp_out.y += omp_in.y, omp_out.z += omp_in.z )
