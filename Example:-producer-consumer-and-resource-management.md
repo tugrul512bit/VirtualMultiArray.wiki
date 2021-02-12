@@ -17,7 +17,8 @@ std::mutex m;
 template<typename T>
 std::thread producer(VirtualMultiArray<T> arr, std::vector<T> & consumers)
 {
-	std::thread t([&,consumers](){
+        // pass-by-value test
+	std::thread t([&,arr,consumers](){
 		{
 			std::unique_lock<std::mutex> lock(m);
 			std::cout<<"Producer starting production....."<<std::endl;
@@ -42,7 +43,8 @@ std::thread producer(VirtualMultiArray<T> arr, std::vector<T> & consumers)
 template<typename T>
 std::thread consumer(VirtualMultiArray<T> arr, const int idx)
 {
-	std::thread t([&,idx](){
+        // pass-by-value test
+	std::thread t([&,arr, idx](){
 		while(MSG!=arr.get(idx)){
 			std::this_thread::yield();
 		}
