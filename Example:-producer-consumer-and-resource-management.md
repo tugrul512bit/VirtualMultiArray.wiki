@@ -85,10 +85,10 @@ int main(int argC, char ** argV)
 	for(int i=0;i<10;i++)
 	{
 		idx.push_back(i);
-		t[i]=consumer(channels,i);
+		t[i]=consumer(channels,i); // 10 consumers own the same channels (pass-by-value) through shared_ptr-managed bits
 	}
 
-	t[10]=producer(channels,idx);
+	t[10]=producer(channels,idx); // yet another instance of virtual array that point to same opencl environment
 
 	for(int i=0;i<11;i++)
 	{
