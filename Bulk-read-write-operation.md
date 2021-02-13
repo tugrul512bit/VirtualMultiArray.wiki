@@ -5,7 +5,7 @@ std::vector<Obj> vec;
 vec.push_back(Obj(1));
 vec.push_back(Obj(1));
 
-// write all vector elements to vArray starting from 500th index of vArray
+// write all vector elements to vArray starting from index "i" of vArray
 vArray.writeOnlySetN(i,vec);
 
 // reading same 2 elements back
