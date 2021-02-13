@@ -50,7 +50,7 @@ int main(int argC, char ** argV)
 
 - range: width of mapping region in elements
 
-- func: user-defined function to process data (function does not need to return anything, but is given T * that has same indexing base as virtual array)
+- func: user-defined function to process data (function does not need to return anything, but is given ```T *``` parameter that has same indexing base as virtual array)
 
 - user is responsible to not touch the mapped region concurrently by other threads with any other methods to preserve data consistency.
 
