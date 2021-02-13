@@ -2,6 +2,7 @@ In this sample code, an (extremely) unoptimized nbody force calculation bandwidt
 all of its instances.
 
 ```cpp
+
 #include "GraphicsCardSupplyDepot.h"
 #include "VirtualMultiArray.h"
 #include "PcieBandwidthBenchmarker.h"
@@ -90,7 +91,7 @@ public:
 				// tiling 100x100 = fits in cache too
 
 				// bulk read
-                                // todo: make this shared between threads to do less reads, with help of "omp barrier"
+
 				auto pj = vmaParticle.readOnlyGetN(j,100);
 
 				#pragma omp declare reduction( + : Force : omp_out.x += omp_in.x, omp_out.y += omp_in.y, omp_out.z += omp_in.z )
@@ -113,12 +114,64 @@ public:
 	VirtualMultiArray<Force> vmaForce;
 };
 
+
+// an optimized implementation
+struct NbodyTilingMapped
+{
+public:
+	NbodyTilingMapped():n(0){}
+	NbodyTilingMapped(const int nP):n(nP){}
+	NbodyTilingMapped(const int nP, VirtualMultiArray<Particle> particles, VirtualMultiArray<Force> forces):n(nP),vmaParticle(particles),vmaForce(forces){}
+	void compute()
+	{
+		#pragma omp parallel for schedule(guided)
+		for(int i=0;i<n;i+=100)
+		{
+			// bulk read
+			auto pi = vmaParticle.readOnlyGetN(i,100);
+			std::vector<Force> forceVec(100);
+			Force * const __restrict__ force = forceVec.data();
+			for(int j=0;j<n;j+=100)
+			{
+				// tiling 100x100 = fits in cache too
+
+				// mapped read
+
+				vmaParticle.mappedReadWriteAccess(j,100,[&](Particle * tmpBuffer){
+
+					Particle * __restrict__ pj = tmpBuffer + j;
+					#pragma omp declare reduction( + : Force : omp_out.x += omp_in.x, omp_out.y += omp_in.y, omp_out.z += omp_in.z )
+
+					#pragma omp simd reduction(+:force[:100])
+					for(int ii=0;ii<100;ii++)
+					{
+						for(int jj=0;jj<100;jj++)
+						{
+							pi[ii].computeForce(pj[jj],force[ii]);
+						}
+					}
+
+
+				},false,true,false);
+
+
+			}
+			vmaForce.writeOnlySetN(i,forceVec);
+		}
+	}
+
+	int n;
+	VirtualMultiArray<Particle> vmaParticle;
+	VirtualMultiArray<Force> vmaForce;
+};
+
 int main(int argC, char ** argV)
 {
 	const size_t n = 5000;
 	std::cout<<"Preparing virtual array..."<<std::endl;
 	Nbody nbody(n);
 	NbodyTiling optimizedNbody(n);
+	NbodyTilingMapped optimizedMappedNbody(n);
 	{
 		const size_t pageSize=25;
 		const std::vector<int> gpuMultipliers = PcieBandwidthBenchmarker().bestBandwidth(2);
@@ -133,8 +186,11 @@ int main(int argC, char ** argV)
 
 		optimizedNbody.vmaParticle=arrParticle;
 		optimizedNbody.vmaForce=arrForce;
+
+		optimizedMappedNbody.vmaParticle = arrParticle;
+		optimizedMappedNbody.vmaForce = arrForce;
 	}
-	// now both nbody structs are sharing same data space with the other 
+	// now both nbody structs are sharing same data space with the other
         // and original arrParticle/arrForce can be safely destructed; depot also can be destructed
 
 
@@ -156,9 +212,10 @@ int main(int argC, char ** argV)
 	std::cout<<"#################################################"<<std::endl;
 	std::cout<<"benchmarking bandwidth (tiling with bulk get-set)"<<std::endl;
 	t1 =  std::chrono::duration_cast< std::chrono::milliseconds >(std::chrono::system_clock::now().time_since_epoch());
-	optimizedNbody.compute();
+	for(int i=0;i<20;i++)
+		optimizedNbody.compute();
 	t2 =  std::chrono::duration_cast< std::chrono::milliseconds >(std::chrono::system_clock::now().time_since_epoch());
-	double timing2 = t2.count()-t1.count();
+	double timing2 = (t2.count()-t1.count())/20.0;
 	std::cout<<(timing2)<<"ms"<<std::endl;
 	std::cout<<(sizeof(Particle)*(size_t)n)*n/((timing2)/1000.0)/1000000.0<<" MB/s bandwidth"<<std::endl;
 	std::cout<<"#################################################"<<std::endl;
@@ -166,9 +223,25 @@ int main(int argC, char ** argV)
 
 	std::cout<<"Tiling vs unoptimized: "<<(timing1/timing2)<<"x reading bandwidth speedup"<<std::endl;
 
+	std::cout<<std::endl<<std::endl;
+
+	std::cout<<"#################################################"<<std::endl;
+	std::cout<<"#################################################"<<std::endl;
+	std::cout<<"benchmarking bandwidth (tiling with mapped access)"<<std::endl;
+	t1 =  std::chrono::duration_cast< std::chrono::milliseconds >(std::chrono::system_clock::now().time_since_epoch());
+	for(int i=0;i<20;i++)
+		optimizedMappedNbody.compute();
+	t2 =  std::chrono::duration_cast< std::chrono::milliseconds >(std::chrono::system_clock::now().time_since_epoch());
+	double timing3 = (t2.count()-t1.count())/20.0;
+	std::cout<<(timing3)<<"ms"<<std::endl;
+	std::cout<<(sizeof(Particle)*(size_t)n)*n/((timing3)/1000.0)/1000000.0<<" MB/s bandwidth"<<std::endl;
+	std::cout<<"#################################################"<<std::endl;
+	std::cout<<"#################################################"<<std::endl;
+
+	std::cout<<"Mapped access vs bulk read/write: "<<(timing2/timing3)<<"x reading bandwidth speedup"<<std::endl;
+
 	return 0;
 }
-
 ```
 
 output on development computer:
@@ -178,8 +251,8 @@ Preparing virtual array...
 #################################################
 #################################################
 benchmarking bandwidth (scalar get-set)
-9552ms
-73.2831 MB/s
+11243ms
+62.261 MB/s bandwidth
 #################################################
 #################################################
 
@@ -187,9 +260,19 @@ benchmarking bandwidth (scalar get-set)
 #################################################
 #################################################
 benchmarking bandwidth (tiling with bulk get-set)
-172ms
-4069.77 MB/s
+154.8ms
+4521.96 MB/s bandwidth
 #################################################
 #################################################
-Tiling vs unoptimized: 55.5349x bandwidth speedup
+Tiling vs unoptimized: 72.6292x reading bandwidth speedup
+
+
+#################################################
+#################################################
+benchmarking bandwidth (tiling with mapped access)
+149.35ms
+4686.98 MB/s bandwidth
+#################################################
+#################################################
+Mapped access vs bulk read/write: 1.03649x reading bandwidth speedup
 ```
