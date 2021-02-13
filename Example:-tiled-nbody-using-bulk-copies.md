@@ -1,5 +1,4 @@
-In this sample code, an (extremely) unoptimized nbody force calculation bandwidth is compared to a tiled version which uses readOnlyGetN() and writeOnlySetN() methods. Note that same virtual array is used out of its original instance's scope since internal data is shared between
-all of its instances.
+In this sample code, an (extremely) unoptimized nbody force calculation bandwidth is compared to a tiled version which uses readOnlyGetN() and writeOnlySetN() methods, then they are compared to mapped access performance. Same virtual array object is shared between all nbody class instances.
 
 ```cpp
 
@@ -86,20 +85,18 @@ public:
 			auto pi = vmaParticle.readOnlyGetN(i,100);
 			std::vector<Force> forceVec(100);
 			Force * const __restrict__ force = forceVec.data();
-			for(int j=0;j<n;j+=100)
+			for(int j=0;j<n;j+=500)
 			{
-				// tiling 100x100 = fits in cache too
-
+				// tiling 100x500
 				// bulk read
-
-				auto pj = vmaParticle.readOnlyGetN(j,100);
+				auto pj = vmaParticle.readOnlyGetN(j,500);
 
 				#pragma omp declare reduction( + : Force : omp_out.x += omp_in.x, omp_out.y += omp_in.y, omp_out.z += omp_in.z )
 
 				#pragma omp simd reduction(+:force[:100])
 				for(int ii=0;ii<100;ii++)
 				{
-					for(int jj=0;jj<100;jj++)
+					for(int jj=0;jj<500;jj++)
 					{
 						pi[ii].computeForce(pj[jj],force[ii]);
 					}
@@ -131,13 +128,11 @@ public:
 			auto pi = vmaParticle.readOnlyGetN(i,100);
 			std::vector<Force> forceVec(100);
 			Force * const __restrict__ force = forceVec.data();
-			for(int j=0;j<n;j+=100)
+			for(int j=0;j<n;j+=500)
 			{
-				// tiling 100x100 = fits in cache too
-
+				// tiling 100x500
 				// mapped read
-
-				vmaParticle.mappedReadWriteAccess(j,100,[&](Particle * tmpBuffer){
+				vmaParticle.mappedReadWriteAccess(j,500,[&](Particle * tmpBuffer){
 
 					Particle * __restrict__ pj = tmpBuffer + j;
 					#pragma omp declare reduction( + : Force : omp_out.x += omp_in.x, omp_out.y += omp_in.y, omp_out.z += omp_in.z )
@@ -145,17 +140,53 @@ public:
 					#pragma omp simd reduction(+:force[:100])
 					for(int ii=0;ii<100;ii++)
 					{
-						for(int jj=0;jj<100;jj++)
+						for(int jj=0;jj<500;jj++)
 						{
 							pi[ii].computeForce(pj[jj],force[ii]);
 						}
 					}
 
 
-				},false,true,false);
+				},true,true,false);
 
 
 			}
+			vmaForce.writeOnlySetN(i,forceVec);
+		}
+	}
+
+
+	void computeUserPtr()
+	{
+		#pragma omp parallel for schedule(guided)
+		for(int i=0;i<n;i+=100)
+		{
+			std::unique_ptr<Particle []> userPtr = std::make_unique<Particle []>(500);
+
+			// bulk read
+			auto pi = vmaParticle.readOnlyGetN(i,100);
+			std::vector<Force> forceVec(100);
+			Force * const __restrict__ force = forceVec.data();
+			for(int j=0;j<n;j+=500)
+			{
+				// tiling 100x500
+				// mapped read
+				vmaParticle.mappedReadWriteAccess(j,500,[&](Particle * tmpBuffer){
+
+					Particle * __restrict__ pj = tmpBuffer + j;
+					#pragma omp declare reduction( + : Force : omp_out.x += omp_in.x, omp_out.y += omp_in.y, omp_out.z += omp_in.z )
+
+					#pragma omp simd reduction(+:force[:100])
+					for(int ii=0;ii<100;ii++)
+					{
+						for(int jj=0;jj<500;jj++)
+						{
+							pi[ii].computeForce(pj[jj],force[ii]);
+						}
+					}
+				},true,true,false,userPtr.get() /*   no allocation here, only data copying between pages and userPtr    */);
+			}
+
 			vmaForce.writeOnlySetN(i,forceVec);
 		}
 	}
@@ -167,15 +198,15 @@ public:
 
 int main(int argC, char ** argV)
 {
-	const size_t n = 5000;
+	const size_t n = 3500;
 	std::cout<<"Preparing virtual array..."<<std::endl;
 	Nbody nbody(n);
 	NbodyTiling optimizedNbody(n);
 	NbodyTilingMapped optimizedMappedNbody(n);
 	{
-		const size_t pageSize=25;
-		const std::vector<int> gpuMultipliers = PcieBandwidthBenchmarker().bestBandwidth(2);
-		const int maxActivePagesPerGpu = 5;
+		const size_t pageSize=35;
+		const std::vector<int> gpuMultipliers = PcieBandwidthBenchmarker().bestBandwidth(5);
+		const int maxActivePagesPerGpu = 3;
 
 		GraphicsCardSupplyDepot depot;
 		VirtualMultiArray<Particle> arrParticle(n,depot.requestGpus(),pageSize,maxActivePagesPerGpu,gpuMultipliers);
@@ -210,38 +241,53 @@ int main(int argC, char ** argV)
 
 	std::cout<<"#################################################"<<std::endl;
 	std::cout<<"#################################################"<<std::endl;
-	std::cout<<"benchmarking bandwidth (tiling with bulk get-set)"<<std::endl;
+	std::cout<<"50x benchmarking bandwidth (tiling with bulk get-set)"<<std::endl;
 	t1 =  std::chrono::duration_cast< std::chrono::milliseconds >(std::chrono::system_clock::now().time_since_epoch());
-	for(int i=0;i<20;i++)
+	for(int i=0;i<50;i++)
 		optimizedNbody.compute();
 	t2 =  std::chrono::duration_cast< std::chrono::milliseconds >(std::chrono::system_clock::now().time_since_epoch());
-	double timing2 = (t2.count()-t1.count())/20.0;
+	double timing2 = (t2.count()-t1.count())/50.0;
 	std::cout<<(timing2)<<"ms"<<std::endl;
 	std::cout<<(sizeof(Particle)*(size_t)n)*n/((timing2)/1000.0)/1000000.0<<" MB/s bandwidth"<<std::endl;
 	std::cout<<"#################################################"<<std::endl;
 	std::cout<<"#################################################"<<std::endl;
-
 	std::cout<<"Tiling vs unoptimized: "<<(timing1/timing2)<<"x reading bandwidth speedup"<<std::endl;
 
 	std::cout<<std::endl<<std::endl;
 
 	std::cout<<"#################################################"<<std::endl;
 	std::cout<<"#################################################"<<std::endl;
-	std::cout<<"benchmarking bandwidth (tiling with mapped access)"<<std::endl;
+	std::cout<<"50x benchmarking bandwidth (tiling with mapped access)"<<std::endl;
 	t1 =  std::chrono::duration_cast< std::chrono::milliseconds >(std::chrono::system_clock::now().time_since_epoch());
-	for(int i=0;i<20;i++)
+	for(int i=0;i<50;i++)
 		optimizedMappedNbody.compute();
 	t2 =  std::chrono::duration_cast< std::chrono::milliseconds >(std::chrono::system_clock::now().time_since_epoch());
-	double timing3 = (t2.count()-t1.count())/20.0;
+	double timing3 = (t2.count()-t1.count())/50.0;
 	std::cout<<(timing3)<<"ms"<<std::endl;
 	std::cout<<(sizeof(Particle)*(size_t)n)*n/((timing3)/1000.0)/1000000.0<<" MB/s bandwidth"<<std::endl;
 	std::cout<<"#################################################"<<std::endl;
 	std::cout<<"#################################################"<<std::endl;
-
 	std::cout<<"Mapped access vs bulk read/write: "<<(timing2/timing3)<<"x reading bandwidth speedup"<<std::endl;
+
+	std::cout<<std::endl<<std::endl;
+
+	std::cout<<"#################################################"<<std::endl;
+	std::cout<<"#################################################"<<std::endl;
+	std::cout<<"50x benchmarking bandwidth (tiling with mapped access with user-pointer)"<<std::endl;
+	t1 =  std::chrono::duration_cast< std::chrono::milliseconds >(std::chrono::system_clock::now().time_since_epoch());
+	for(int i=0;i<50;i++)
+		optimizedMappedNbody.computeUserPtr();
+	t2 =  std::chrono::duration_cast< std::chrono::milliseconds >(std::chrono::system_clock::now().time_since_epoch());
+	double timing4 = (t2.count()-t1.count())/50.0;
+	std::cout<<(timing4)<<"ms"<<std::endl;
+	std::cout<<(sizeof(Particle)*(size_t)n)*n/((timing4)/1000.0)/1000000.0<<" MB/s bandwidth"<<std::endl;
+	std::cout<<"#################################################"<<std::endl;
+	std::cout<<"#################################################"<<std::endl;
+	std::cout<<"Mapped access with user-pointer vs Mapped access: "<<(timing3/timing4)<<"x reading bandwidth speedup"<<std::endl;
 
 	return 0;
 }
+
 ```
 
 output on development computer:
@@ -251,28 +297,38 @@ Preparing virtual array...
 #################################################
 #################################################
 benchmarking bandwidth (scalar get-set)
-11243ms
-62.261 MB/s bandwidth
+1759ms
+194.997 MB/s bandwidth
 #################################################
 #################################################
 
 
 #################################################
 #################################################
-benchmarking bandwidth (tiling with bulk get-set)
-154.8ms
-4521.96 MB/s bandwidth
+50x benchmarking bandwidth (tiling with bulk get-set)
+70.42ms
+4870.78 MB/s bandwidth
 #################################################
 #################################################
-Tiling vs unoptimized: 72.6292x reading bandwidth speedup
+Tiling vs unoptimized: 24.9787x reading bandwidth speedup
 
 
 #################################################
 #################################################
-benchmarking bandwidth (tiling with mapped access)
-149.35ms
-4686.98 MB/s bandwidth
+50x benchmarking bandwidth (tiling with mapped access)
+68.14ms
+5033.75 MB/s bandwidth
 #################################################
 #################################################
-Mapped access vs bulk read/write: 1.03649x reading bandwidth speedup
+Mapped access vs bulk read/write: 1.03346x reading bandwidth speedup
+
+
+#################################################
+#################################################
+50x benchmarking bandwidth (tiling with mapped access with user-pointer)
+66.88ms
+5128.59 MB/s bandwidth
+#################################################
+#################################################
+Mapped access with user-pointer vs Mapped access: 1.01884x reading bandwidth speedup
 ```
