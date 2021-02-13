@@ -1,4 +1,17 @@
-With ```VirtualMultiArray<T>::mappedReadWriteAccess(size_t index,size_t range,std::function<void(T *)> func,bool pinBuffer=false,bool read=true, bool write=true, bool userPtr=nullptr)``` method, user can further optimize element accesses such that data copies can be minimized for less latency and any number of operations can be done on region without any extra copying. Please observe that raw buffer access uses same index as the virtual array get/set methods, without performance penalty (possibly even faster than a plain buffer since it is 4096-aligned).
+With 
+
+```cpp
+
+VirtualMultiArray<T>::mappedReadWriteAccess(
+     size_t index,
+     size_t range,
+     std::function<void(T *)> func,
+     bool pinBuffer=false,
+     bool read=true, 
+     bool write=true, 
+     bool userPtr=nullptr);
+``` 
+method, user can further optimize element accesses such that data copies can be minimized for less latency and any number of operations can be done on region without any extra copying. Please observe that raw buffer access uses same index as the virtual array get/set methods, without performance penalty (possibly even faster than a plain buffer since it is 4096-aligned).
 
 ```cpp
 #include "GraphicsCardSupplyDepot.h"
