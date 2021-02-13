@@ -46,11 +46,20 @@ int main(int argC, char ** argV)
 }
 
 ```
+- index: starting element of mapping region on virtual array
 
-- user is responsible to not touch the mapped region concurrently by other threads with any other methods.
+- range: width of mapping region in elements
+
+- func: user-defined function to process data (function does not need to return anything, but is given T * that has same indexing base as virtual array)
+
+- user is responsible to not touch the mapped region concurrently by other threads with any other methods to preserve data consistency.
 
 - read: enables fetching data from virtual array before executing user function
 
 - write: enables writing data to virtual array after executing user function
+
+- pinBuffer: uses Linux's mlock/munlock before/after user function is executed
+
+- userPtr: if this is not nullptr, then it is used in data-copying part during mapping instead of allocating a temporary buffer. Required to be valid between ```userPtr[0]``` and ```userPtr[range]```. Then in ```func```, it is offsetted negatively by ```range``` amount to equalize indice usage with virtual array.
 
 Number of page locking depends on size and start/end of region and is same with bulk read/write operations but user function runs on raw buffer so any number of read/write operations can be done, fast, with less number of lines than bulk read/write operation (especially when both reading and writing and especially when a pinned buffer is needed (currently mlock munlock of linux is supported for this part)).
