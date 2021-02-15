@@ -268,7 +268,7 @@ int main(int argC, char ** argV)
 			}
 			std::cout<<std::endl;
 		}
-		std::cout<<"data search: "<<n*sizeof(int)/1000000.0<<"MB         "<<(t2.count()-t1.count())<<"ms"<<std::endl;
+		std::cout<<"data search: "<<n*sizeof(char)/1000000.0<<"MB         "<<(t2.count()-t1.count())<<"ms"<<std::endl;
 		std::cout<<"consumed RAM bandwidth: "<<(found.size()*sizeof(size_t) + gpu.requestGpus().size()*101*sizeof(size_t))/((t2.count()-t1.count())/1000.0)/1000000.0<<"MB/s"<<std::endl;
 
 
