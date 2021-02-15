@@ -6,7 +6,7 @@ VirtualMultiArray has a ```find(T object, S objectMember, int maxIndices)``` met
 - Multiple index order is not guaranteed to be same between repeated searches. OpenCL kernel finds elements and saves results using atomic functions. This lets find() complete quicker than a reduction algorithm when there are only few indices to find.
 - Since finding 1 element has nearly same timing with finding 100 elements, it can beat std::find for big arrays, without even using RAM bandwidth(nor CPU cache bandwidth).
 
-It's not very accelerated currently(14/02/2021) but it can do this:
+It's not very accelerated currently(14/02/2021) but it can do this at "nearly-constant" time:
 
 ```
 preparing virtual array...
@@ -31,7 +31,57 @@ found object at index: 200005
 data search: 40MB         6ms
 data: 200005
 
+....
+
+test object: 7800005
+found object at index: 7800005
+data search: 40MB         6ms
+data: 7800005
+----------------------
+----------------------
+----------------------
+test object: 7900005
+found object at index: 7900005
+data search: 40MB         6ms
+data: 7900005
+----------------------
+
+
 ```
+
+while ```std::find_if``` performance depends on position of element:
+
+```
+test object: 100005
+found object at index: 100005
+data search: 40MB         0ms
+data: 100005
+----------------------
+----------------------
+----------------------
+test object: 200005
+found object at index: 200005
+data search: 40MB         1ms
+data: 200005
+
+...
+
+test object: 7600005
+found object at index: 7600005
+data search: 40MB         16ms
+data: 7600005
+----------------------
+----------------------
+----------------------
+test object: 7700005
+found object at index: 7700005
+data search: 40MB         15ms
+data: 7700005
+----------------------
+
+```
+
+Example:
 
 ```cpp
 #include "GraphicsCardSupplyDepot.h"
