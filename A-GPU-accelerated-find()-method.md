@@ -2,6 +2,8 @@ VirtualMultiArray has a ```find(T object, S objectMember, int maxIndices)``` met
 
 - Search value (```S objectMember```) needs to be in same parent ```T object``` for proper calculations. Using different parent objects for both parameters leads to errors.
 - If an array member (like ```struct test{ int data[100]; }```) needs to be searched for exact byte representation, then it needs to be inside another struct (like ```struct search_layer { int data[100]; }); struct test { search_layer };``` and that struct can be used for searching.
+- If no elements are found, returned vector size is 0. 
+- Multiple index order is not guaranteed to be same between repeated searches. OpenCL kernel finds elements and save results using atomic functions. This lets find() compute quicker than a reduction algorithm when there are only few indices to find.
 
 It's not very accelerated currently(14/02/2021) but it can do this:
 
