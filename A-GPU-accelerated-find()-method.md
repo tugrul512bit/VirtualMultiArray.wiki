@@ -4,24 +4,25 @@ It's not very accelerated currently(14/02/2021) but it can do this:
 preparing virtual array...
 initializing data...
 benchmarking find()...
-found object at index: 834
-data search: 300MB         678ms
-found object at index: 10096
-data search: 300MB         44ms
-found object at index: 40001
-data search: 300MB         44ms
-found object at index: 40416
-data search: 300MB         44ms
-found object at index: 40225
-data search: 300MB         44ms
-found object at index: 40130
-data search: 300MB         45ms
-found object at index: 40128
-data search: 300MB         44ms
-found object at index: 40096
-data search: 300MB         44ms
-found object at index: 40226
-data search: 300MB         44ms
+test object: 5
+found object at index: 5
+data search: 40MB         358ms
+data: 5
+----------------------
+----------------------
+----------------------
+test object: 100005
+found object at index: 100005
+data search: 40MB         6ms
+data: 100005
+----------------------
+----------------------
+----------------------
+test object: 200005
+found object at index: 200005
+data search: 40MB         6ms
+data: 200005
+
 ```
 
 ```cpp
@@ -55,7 +56,7 @@ int main(int argC, char ** argV)
 
 
 	std::cout<<"preparing virtual array..."<<std::endl;
-	size_t n = 100000000;
+	size_t n = 10000000;
 	size_t p = 10000;
 	GraphicsCardSupplyDepot gpu;
 	VirtualMultiArray<Obj> arr(n,gpu.requestGpus(),p,3,{4,2,2});
@@ -77,19 +78,40 @@ int main(int argC, char ** argV)
 	}
 	std::cout<<"benchmarking find()..."<<std::endl;
 
-	Obj find;
+	Obj searchObj;
 
-	for(int i=0;i<100;i++)
+	for(int i=0;i<80;i++)
 	{
 		std::chrono::milliseconds t1 =  std::chrono::duration_cast< std::chrono::milliseconds >(std::chrono::system_clock::now().time_since_epoch());
-		find.b=i;
-		for(int k=0;k<3;k++)
-			find.arr.buf[k]=' ';
-		find.arr.buf[i%3]='X';
-		int found = arr.find(find,find.arr);
+		searchObj.b=i*100000+5;
+		searchObj.arr.buf[0]='X';
+		searchObj.arr.buf[1]=' ';
+		searchObj.arr.buf[2]=' ';
+
+		// integer member as search value
+		// find at most 100 indices that has same member value
+		std::vector<size_t> found = arr.find(searchObj,searchObj.b,100);
+
+		// buffer member as search value
+		// find at most 100 indices that has same member value
+		//std::vector<size_t> found = arr.find(searchObj,searchObj.arr,100);
+
 		std::chrono::milliseconds t2 =  std::chrono::duration_cast< std::chrono::milliseconds >(std::chrono::system_clock::now().time_since_epoch());
-		std::cout<<"found object at index: "<<found<<std::endl;
-		std::cout<<"data search: "<<n*sizeof(ArrayPassByValue)/1000000.0<<"MB         "<<(t2.count()-t1.count())<<"ms"<<std::endl;
+		std::cout<<"test object: "<<i*100000+5<<std::endl;
+		std::cout<<"found object at index: "<<(found.size()>0?found[0]:-1)<<std::endl;
+		std::cout<<"data search: "<<n*sizeof(int)/1000000.0<<"MB         "<<(t2.count()-t1.count())<<"ms"<<std::endl;
+		std::cout<<"data: "<<arr.get(found[0]).b<<std::endl;
+
+		// integer search error check
+		if(arr.get(found[0]).b!=i*100000+5)
+		{
+			std::cout<<"ERROR ERROR ERROR ERROR ERROR ERROR ERROR ERROR ERROR ERROR ERROR ERROR"<<std::endl;
+			return 0;
+		}
+		std::cout<<"----------------------"<<std::endl;
+		std::cout<<"----------------------"<<std::endl;
+		std::cout<<"----------------------"<<std::endl;
+
 	}
 	return 0;
 }
