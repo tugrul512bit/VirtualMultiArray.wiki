@@ -5,6 +5,13 @@ VirtualMultiArray has a ```find(T object, S objectMember, int maxIndices)``` met
 - If no elements are found, returned vector size is 0. 
 - Multiple index order is not guaranteed to be same between repeated searches. OpenCL kernel finds elements and saves results using atomic functions. This lets find() complete quicker than a reduction algorithm when there are only few indices to find.
 - Since finding 1 element has nearly same timing with finding 200 elements, it can beat std::find for big arrays, without even using RAM bandwidth(nor CPU cache bandwidth).
+- If array template parameter is plain data, like ```char```, then searching it needs itself as member:
+
+```cpp
+     char searchObj = 'X';
+     std::vector<size_t> found = charArray.find(searchObj,searchObj);
+```
+this lets the ```find()``` method calculate "member offset" as 0 as expected and finds 'X' element in array.
 
 It's not very accelerated currently(14/02/2021) but it can do this at "nearly-constant" time:
 
