@@ -281,21 +281,21 @@ output:
 ```
 num found: 8
 found: 100 1000 10000 100000000 1000000000 1000000 100000 10000000 
-data search: 4000MB         207ms
+data search: 4000MB         237ms
 consumed RAM bandwidth: 0.0120193MB/s
 ----------------------
 ----------------------
 ----------------------
 num found: 8
 found: 100 1000 10000 100000000 1000000000 1000000 100000 10000000 
-data search: 4000MB         207ms
+data search: 4000MB         237ms
 consumed RAM bandwidth: 0.0120193MB/s
 ----------------------
 ----------------------
 ----------------------
 num found: 8
 found: 100 1000 10000 100000000 1000000000 1000000 100000 10000000 
-data search: 4000MB         207ms
+data search: 4000MB         237ms
 consumed RAM bandwidth: 0.0120193MB/s
 ----------------------
 ----------------------
