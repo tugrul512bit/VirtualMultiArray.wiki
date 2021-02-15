@@ -1,3 +1,5 @@
+VirtualMultiArray has a find(T object, S objectMember, int maxIndices) method that searches for objects with same member value (same byte representation) and returns a std::vector containing them (but with maxIndices elements at most, if found).
+
 It's not very accelerated currently(14/02/2021) but it can do this:
 
 ```
