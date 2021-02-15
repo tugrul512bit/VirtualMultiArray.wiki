@@ -1,4 +1,7 @@
-VirtualMultiArray has a find(T object, S objectMember, int maxIndices) method that searches for objects with same member value (same byte representation) and returns a std::vector containing them (but with maxIndices elements at most, if found).
+VirtualMultiArray has a ```find(T object, S objectMember, int maxIndices)``` method that searches for objects with same member value (same byte representation) and returns a std::vector containing them (but with maxIndices elements at most, if found).
+
+- Search value (```S objectMember```) needs to be in same parent ```T object``` for proper calculations. Using different parent objects for both parameters leads to errors.
+- If an array member (like ```struct test{ int data[100]; }```) needs to be searched for exact byte representation, then it needs to be inside another struct (like ```struct search_layer { int data[100]; }); struct test { search_layer };``` and that struct can be used for searching.
 
 It's not very accelerated currently(14/02/2021) but it can do this:
 
