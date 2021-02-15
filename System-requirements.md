@@ -1,6 +1,6 @@
 * At least one **graphics card** that supports **OpenCL 1.2(for future features)** (**currently uses only OpenCL v1.0 features**) and has a dedicated VRAM. Any combo including Nvdiai+Amd should work.
 * Currently it uses Ubuntu's memory locking functions so only Ubuntu (also other Linux?) is supported for now
-* * But its straightforward to use Microsoft's mlock munlock equivalent in place of those commands (will be added in next update)
+* * But its straightforward to use Microsoft's mlock munlock equivalent (https://docs.microsoft.com/en-us/windows/win32/api/memoryapi/nf-memoryapi-virtuallock) in place of those commands (will be added in next update)
 * C++14 compiler option enabled (C++1y dialect for g++ compiler)
 * for the multi-threaded benchmark in main.cpp, OpenMP is needed ("gomp" library for g++ linker)
 
