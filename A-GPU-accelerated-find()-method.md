@@ -175,3 +175,130 @@ int main(int argC, char ** argV)
 }
 
 ```
+
+
+------------
+
+Here is another example with multiple indices found per find() call:
+
+```cpp
+#include "GraphicsCardSupplyDepot.h"
+#include "VirtualMultiArray.h"
+#include "PcieBandwidthBenchmarker.h"
+
+// testing
+#include <iostream>
+#include "omp.h"
+#include <algorithm>
+
+
+
+class Obj
+{
+public:
+	char c;
+};
+
+
+int main(int argC, char ** argV)
+{
+
+
+	std::cout<<"preparing virtual array..."<<std::endl;
+	size_t n = 1000000000ull;
+	size_t p = 100000ull;
+	GraphicsCardSupplyDepot gpu;
+	VirtualMultiArray<Obj> arr(n,gpu.requestGpus(),p,3,{4,2,2});
+	std::cout<<"initializing data..."<<std::endl;
+
+	#pragma omp parallel for
+	for(size_t i=0;i<10;i++)
+	{
+		arr.mappedReadWriteAccess(i*(n/10),n/10,[&](Obj * ptr){
+			for(size_t j=i*(n/10);j<i*(n/10)+(n/10);j++)
+			{
+				Obj obj;
+				obj.c=' ';
+
+				ptr[j]=obj;
+			}
+		},false,false,true);
+	}
+
+	Obj searchObj;
+	searchObj.c='X';
+	arr.set(100,searchObj);
+	arr.set(1000,searchObj);
+	arr.set(10000,searchObj);
+	arr.set(100000,searchObj);
+	arr.set(1000000,searchObj);
+	arr.set(10000000,searchObj);
+	arr.set(100000000,searchObj);
+	arr.set(1000000000,searchObj);
+	std::cout<<"benchmarking find()..."<<std::endl;
+
+
+
+	for(int i=0;i<80;i++)
+	{
+		std::chrono::milliseconds t1 =  std::chrono::duration_cast< std::chrono::milliseconds >(std::chrono::system_clock::now().time_since_epoch());
+
+
+
+		// find at most 100 indices that have elements with c='X'
+		std::vector<size_t> found = arr.find(searchObj,searchObj.c,100);
+
+
+		std::chrono::milliseconds t2 =  std::chrono::duration_cast< std::chrono::milliseconds >(std::chrono::system_clock::now().time_since_epoch());
+
+		std::cout<<"num found: "<<found.size()<<std::endl;
+		if(found.size()>0)
+		{
+			std::cout<<"found: ";
+			for(int h=0;h<found.size();h++)
+			{
+				std::cout<<found[h]<<" ";
+			}
+			std::cout<<std::endl;
+		}
+		std::cout<<"data search: "<<n*sizeof(int)/1000000.0<<"MB         "<<(t2.count()-t1.count())<<"ms"<<std::endl;
+		std::cout<<"consumed RAM bandwidth: "<<(found.size()*sizeof(size_t) + gpu.requestGpus().size()*101*sizeof(size_t))/((t2.count()-t1.count())/1000.0)/1000000.0<<"MB/s"<<std::endl;
+
+
+
+		std::cout<<"----------------------"<<std::endl;
+		std::cout<<"----------------------"<<std::endl;
+		std::cout<<"----------------------"<<std::endl;
+
+	}
+	return 0;
+}
+
+```
+
+output:
+
+```
+num found: 8
+found: 100 1000 10000 100000000 1000000000 1000000 100000 10000000 
+data search: 4000MB         207ms
+consumed RAM bandwidth: 0.0120193MB/s
+----------------------
+----------------------
+----------------------
+num found: 8
+found: 100 1000 10000 100000000 1000000000 1000000 100000 10000000 
+data search: 4000MB         207ms
+consumed RAM bandwidth: 0.0120193MB/s
+----------------------
+----------------------
+----------------------
+num found: 8
+found: 100 1000 10000 100000000 1000000000 1000000 100000 10000000 
+data search: 4000MB         207ms
+consumed RAM bandwidth: 0.0120193MB/s
+----------------------
+----------------------
+----------------------
+
+```
