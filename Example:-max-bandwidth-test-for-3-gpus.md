@@ -24,7 +24,7 @@ Current version also supports auto-tuning multipliers(i.e. {5,10,5}) by a benchm
 
 #include<random>
 #include<atomic>
-
+#include<omp.h>
 
 struct DoctorInfo
 {
