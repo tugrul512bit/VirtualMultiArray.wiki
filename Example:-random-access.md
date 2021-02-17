@@ -11,7 +11,7 @@ This is worst case due to the random access pattern defeating the caching of act
 
 #include<random>
 #include<atomic>
-
+#include<omp.h>
 
 struct DoctorInfo
 {
