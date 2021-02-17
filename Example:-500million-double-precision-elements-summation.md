@@ -8,7 +8,7 @@ Using std::vector and resizing it to 4GB(development computer has 4GB RAM + 4GB 
 
 // testing
 #include <iostream>
-
+#include<omp.h>
 
 int main(int argC, char ** argV)
 {
