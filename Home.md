@@ -24,6 +24,6 @@ for(size_t i=0;i<n;i++)
 }
 ```
 
-it just works much faster than HDD but limited by only total vram size of system. ```{50,50,50}``` integer vector elements can be tuned for data distribution ratio of graphics cards like ```{0,10,100}```, ```{1,2,1}``` etc which also equally affects bandwidth usage on cards. 1 means only 1 OpencL command queue for that card(similar to cuda-stream). { M > 1, N > 1, ..} means all cards have multiple command queues that overlap data transfers of both directions. Increasing this number makes better load balancing between elements by increasing possibility of two accessed elements going through different channels. 
+it just works (for both Windows and Linux) much faster than HDD but limited by only total vram size of system. ```{50,50,50}``` integer vector elements can be tuned for data distribution ratio of graphics cards like ```{0,10,100}```, ```{1,2,1}``` etc which also equally affects bandwidth usage on cards. 1 means only 1 OpencL command queue for that card(similar to cuda-stream). { M > 1, N > 1, ..} means all cards have multiple command queues that overlap data transfers of both directions. Increasing this number makes better load balancing between elements by increasing possibility of two accessed elements going through different channels. 
 
 some VRAM + some cpu cycles = increased SSD lifespan for repeated temporary work
