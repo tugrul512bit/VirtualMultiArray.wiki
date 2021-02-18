@@ -1,5 +1,5 @@
 * At least one **graphics card** that supports **OpenCL 1.2(for future features)** (**currently uses only OpenCL v1.0 features**) and has a dedicated VRAM. Any combo including Nvdiai+Amd should work.
-* * In Windows, due to WDDM overhead, Nvidia cards i/o performance can be boosted ~50% by enabling TCC mode from nvidia-smi (Some Quadro - Tesla cards have this)
+* * In Windows, due to WDDM overhead, Nvidia cards' i/o performance can be boosted by ~50% with TCC driver mode from nvidia-smi (Some Quadro - Tesla cards have this)
 * Currently it supports Windows and Ubuntu
 * C++14 compiler option enabled (C++1y dialect for g++ compiler)
 * for the multi-threaded benchmark in main.cpp, OpenMP is needed ("gomp" library for g++ linker)
