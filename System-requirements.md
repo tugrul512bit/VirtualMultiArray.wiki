@@ -1,4 +1,4 @@
-* At least one **graphics card** that supports **OpenCL 1.2(for future features)** (**currently uses only OpenCL v1.0 features**) and has a dedicated VRAM. Any combo including Nvdiai+Amd should work.
+* At least one **graphics card** that supports **OpenCL 1.2(for future features)** (**currently uses only OpenCL v1.0 features**) and has a dedicated VRAM. Any combo including Nvdia+Amd+Intel should work.
 * * In Windows, due to WDDM overhead, Nvidia cards' i/o performance is lowered but with TCC driver mode enabled from nvidia-smi (Some Quadro - Tesla cards have this) it can retain some of performance (currently Ubuntu benchmarks have better results)
 * Currently it supports Windows and Ubuntu
 * C++14 compiler option enabled (C++1y dialect for g++ compiler)
