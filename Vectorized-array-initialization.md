@@ -27,7 +27,7 @@ int main(int argC, char** argV)
 	const size_t pageSize = 1024*10;
 	const int maxActivePagesPerGpu = 5;
 
-	VirtualMultiArray<unsigned char> arr(n, depot.requestGpus(), pageSize, maxActivePagesPerGpu, {0,5,5}, VirtualMultiArray<unsigned char>::MemMult::UseDefault);
+	VirtualMultiArray<unsigned char> arr(n, depot.requestGpus(), pageSize, maxActivePagesPerGpu, {5,5,5}, VirtualMultiArray<unsigned char>::MemMult::UseDefault);
 
 	std::chrono::milliseconds t1 = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch());
 	
