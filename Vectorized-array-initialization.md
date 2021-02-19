@@ -48,9 +48,10 @@ int main(int argC, char** argV)
 	
 			for (int j = j0; j < j1; j+=16)
 			{											
-					__m128i vec = _mm_and_si128(vecI, vec0);
-					_mm_storeu_epi8(ptr2 + j, vec);
-					vecI = _mm_add_epi8(vecI, vec1);													
+					__m128i vec = _mm_and_si128(vecI, vec0); // tmp = i&15
+					_mm_storeu_epi8(ptr2 + j, vec);          // ptr2[i]=tmp
+		    	                vecI = _mm_add_epi8(vecI, vec1);	// i++
+					
 			}		
 		}, false, false, true);		
 	}
