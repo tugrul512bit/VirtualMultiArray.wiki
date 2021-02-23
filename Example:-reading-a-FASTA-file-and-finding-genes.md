@@ -1,6 +1,6 @@
 Using FastaGeneIndexer header, ```.faa``` / ```.faa``` FASTA formatted files can be read and put into combined video-memories of all graphics cards, compressed with Huffman Encoding. (Some files get up to 4x compression, some only get 40%)
 
-Initialization does 3 passes (1 for building Huffman Tree, 1 for counting bits, 1 for building virtual memory with the encoded bits) and accessing an index (for gene sequence or descriptor) takes at most 5-6 microseconds / iteration throughput in multi-threaded reads and 30-40 microseconds / iteration in single-threaded reads.
+Initialization does 3 passes (1 for building Huffman Tree, 1 for counting bits, 1 for building virtual memory with the encoded bits) and accessing an index (for gene sequence or descriptor) takes at most 2-3 microseconds / iteration throughput in multi-threaded reads and ~15 microseconds / iteration in single-threaded reads. (for fx8150 at 2.1GHz CPU, 1333MHz DDR3 single channel RAM and 3x graphics cards) 
 
 ```cpp
 #include"examples/FastaGeneIndexer.h"
