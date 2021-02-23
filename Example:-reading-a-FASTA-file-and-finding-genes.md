@@ -3,84 +3,33 @@
 #include"CpuBenchmarker.h"
 #include<omp.h>
 #include<random>
+#include<atomic>
 int main(int argC, char** argV)
 {
 	std::string fileName = std::string(argV[argC-1]);
 
 	try
 	{
-		FastaGeneIndexer genes;
-		{
-			CpuBenchmarker bench(0,"init");
-			genes = FastaGeneIndexer(fileName);
-		}
-		std::cout<<"Number of gpu channels: "<<genes.numGpuChannels()<<std::endl;
+		FastaGeneIndexer fasta(fileName,true);
+		std::cout<<fasta.getDescriptor(0)<<std::endl;
+		std::cout<<fasta.getSequence(0)<<std::endl;
 
-		// testing
-		std::cout<<genes.get(10000)<<std::endl;
-		std::cout<<genes.n()<<std::endl;
-
-		// first read
+		for(int j=0;j<100;j++)
 		{
-			CpuBenchmarker bench(genes.getSize(0),"first read");
-			std::string sequence = genes.get(0);
-		}
+			CpuBenchmarker bench;
+			const int n = fasta.n();
+			std::atomic<size_t> total;
+			total.store(0);
 
-		// cached read
-		for(int i=0;i<10;i++)
-		{
-			CpuBenchmarker bench(genes.getSize(0),"cached read");
-			std::string sequence = genes.get(0);
-		}
 
-		// 10000 sequential read multithreaded
-		{
-			size_t size = 0;
-			for(int i=0;i<10000;i++) size+=genes.getSize(i);
-			CpuBenchmarker bench(size,"10000 sequential read multithreaded");
 			#pragma omp parallel for
-			for(int i=0;i<10000;i++)
+			for(int i=0;i<n;i++)
 			{
-
-				std::string sequence = genes.get(i);
+				std::string tmp = fasta.getSequence(i);
+				total.fetch_add(tmp.length());
 			}
+			std::cout<<total.load()<<" bytes read"<<std::endl;
 		}
-
-		// 10000 strided sequential read multithreaded
-		{
-			size_t size = 0;
-			for(int i=0;i<10000;i++) size+=genes.getSize(i);
-			CpuBenchmarker bench(size,"10000 strided sequential read multithreaded");
-			#pragma omp parallel for
-			for(int i=0;i<10;i++)
-			{
-				for(int j=0;j<1000;j++)
-				{
-					std::string sequence = genes.get(i*1000 + j);
-				}
-			}
-		}
-
-		// 10000 random read multithreaded
-		{
-			auto f= [](const int & min, const int & max) {
-			    static thread_local std::mt19937 generator;
-			    std::uniform_int_distribution<int> distribution(min,max);
-			    return distribution(generator);
-			};
-			size_t size = 0;
-			CpuBenchmarker bench(size,"10000 random read multithreaded",10000);
-			#pragma omp parallel for
-			for(int i=0;i<100;i++)
-			{
-				for(int j=0;j<100;j++)
-				{
-
-					std::string sequence = genes.get(f(0,genes.n()-1));
-				}
-			}
-		}
-
 	}
 	catch (std::exception& ex)
 	{
@@ -95,38 +44,248 @@ int main(int argC, char** argV)
 output:
 
 ```
-init: 18914463423 nanoseconds    
-Number of gpu channels: 6
->gi|47680940|gb|AY586445|Influenza A Virus (A/mallard/Italy/43/01(H7N3)) PB2 gene, partial cds
-ATGGAGAGAATAAAAGAACTAAGGGATTTGATGTCGCAGTCTCGCACTCGCGAGATACTGACAAAAACCA
-CTGTGGACCATATGGCCATAATCAAGAAATATACGTCAGGAAGACAGGAGAAAAATCCTGCTCTTAGGAT
-GAAATGGATGATGGCAATGAAATATCCGATTACAGCAGACAAAAGGATAATGGAGATGATCCCTGAAAGA
-AATGAGCAAGGTCAAACTCTTTGGAGCAAAACAAATGATGCTGGATCAGACAGAGTGATGGTGTCACCTC
-TGGCTGTGACGTGGTGGAATAGAAATGGACCAACGACAAGTACAGTCCATTATCCAAAGGTTTATAAAAC
-CTACTTTGAAAAAGTCGAAAGGTTAAAGCATGGAACCTTCGGTCCCGTTCACTTTCGAAATCAGGTTAAA
-ATACGCCGCAGGGTTGATATAAACCCGGGCCATGCAGATCTTAGTGCTAAAGAAGCACAAGATGTCATCA
-TGGAGGTTGTTTTCCCAAACGAAGTCGGAGCCAGGATATTGACATCAGAGTCACAGTTAACAATAACAAA
-GGAGAAGAAGGAGGAGCTTCAGGACTGTAAGATTGCTCCTTTAATGGTGGCATACATGTTGGAGAGAGAA
-CTGGTTCGCAAAACCAGATTCCTACCAGTAGCTGGCGGGACAAGCAGCGTGTATATCGAGGTGTTGCACT
-TGACTCAAGGGACCTGCTGGGAACAAATGTACACACCGGGAGGGGAGGTGAGAAATGATGATGTTGATCA
-GAGTTTAATTATTGCTGCTAGAAATATTGTTAGGAGAGCAACAGTATCAGCAGACCCGTTGGCCTCGCTC
-TTGGAGATGTGCCATAGTACACAAATTGGCGGAATAAGGATGGTGGACATCCTTAGACAAAACCCAACAG
-AAGAGCAAGCTGTGGATATATGCAAAGCAGCAATGGGTCTAAGGATCAGTTCATCCTTCAGCTTTGGAGG
-TTTCACTTTCAAAAGAACAAGT
-
-817587
-first read: 56789 nanoseconds     (bandwidth = 26.62 MB/s)     
-cached read: 6241 nanoseconds     (bandwidth = 242.27 MB/s)     
-cached read: 3652 nanoseconds     (bandwidth = 414.02 MB/s)     
-cached read: 2957 nanoseconds     (bandwidth = 511.33 MB/s)     
-cached read: 3168 nanoseconds     (bandwidth = 477.27 MB/s)     
-cached read: 3116 nanoseconds     (bandwidth = 485.24 MB/s)     
-cached read: 3086 nanoseconds     (bandwidth = 489.95 MB/s)     
-cached read: 3299 nanoseconds     (bandwidth = 458.32 MB/s)     
-cached read: 2923 nanoseconds     (bandwidth = 517.28 MB/s)     
-cached read: 3264 nanoseconds     (bandwidth = 463.24 MB/s)     
-cached read: 3292 nanoseconds     (bandwidth = 459.30 MB/s)     
-10000 sequential read multithreaded: 25881354 nanoseconds     (bandwidth = 489.90 MB/s)     
-10000 strided sequential read multithreaded: 21545301 nanoseconds     (bandwidth = 588.50 MB/s)     
-10000 random read multithreaded: 72617584 nanoseconds     (throughput = 7261.76 nanoseconds per iteration) 
+total bytes (padded to 16-MB multiple): 50331648
+Generating Huffman Tree for descriptors and sequences.
+Progress: 1/3
+Progress: 2/3
+-------------------------------------
+0: 0 1 1 
+1: 0 1 0 0 
+2: 0 0 1 1 
+3: 0 0 1 0 
+4: 0 0 0 1 
+5: 0 0 0 0 
+6: 1 0 0 0 0 
+7: 1 0 0 0 1 
+8: 0 1 0 1 1 
+9: 0 1 0 1 0 
+G: 1 0 0 1 
+I: 1 0 1 0 
+L: 1 0 1 1 
+R: 1 1 0 0 
+T: 1 1 0 1 
+_: 1 1 1 0 
+g: 1 1 1 1 
+-------------------------------------
+-------------------------------------
+A: 1 1 
+C: 0 1 
+G: 0 0 
+T: 1 0 
+-------------------------------------
+Counting number of bits to produce.
+Progress: 1/3
+Progress: 2/3
+descriptor: 2781779 bits, sequence: 78626804 bits
+Compression: from 50.3316 MB (padded to 16MB-multiple) to 10.1761 MB
+Allocating virtual array.
+Filling virtual array with bits of file.
+Progress: 1/3
+Progress: 2/3
+ct0=53527
+Written 10176073 bytes (10.1761 MB) to virtual array
+Descriptor: 53527 53527
+Sequence: 53527 53527
+TRIGL_g000010
+CATCAAAAAGCAACATTCCCGGTAATAATACGCATTCTATACAAGCGTTCTTTGCAGAAAACACTGGGCTCAAATTTAGAAAATATTCAGCCGTGAGCTCGCAACGCATAAACGTCTTTTATTGCTGGCGAATGCAGGCCTCTAGGATAGCCGGAGTGCCATTTCTTGAAGAAGAGCACGTTTTTGTGATGCATTGATCACATGGTTTGTTTCAGCATTCTCAAGCACATCGGTTATAATTGCAGCAGCATGACCAAGAGATTCCTCGACTGCTTTCTTCAACATGAATGCCTGGCCATGCTGCGATATGGAAAATGTACATGGTTGCTGATACCAGGGCTCCCCATCAATGTGAACAGGCAGCGGAGCAAAGAGCTGTATCTTAATAGACTGCCCTTGAGCAAGCCTTCGGGCGCGAGAAAGCCCCACCTGAAGCTTCCCAAGATGCCATGTCCCAGATATGCTTACGACTTCAAGTATCTTATCATGCATTGATTGTGGATCAAAATTATCATAGGTCTCGTCCTCATTTTGCCATAGATCTACACCACCCATGTAGCTACCAATGTTTGCAACAAGGACACCTTCAGCATCCTCAGGGACCTCTATCTCAAGACCATCTACTTCCACACGAACTTGCCAAGGAAAATCAGCAAAAGTTCTATCCATTATACTTTTTGCACCTTCTCGAGCATAAAGCACTTTATTCATGAACTGACTGTAGAACAACTCTGGATTCTCCTCTCGTAGATTATGAATGTCCAGAGCAACCTTCGCATCGCACCCAATTCCAAGATAATTGTTCATAAACTTTGGCTGCAGAAGCTGTTTGCCTTCATTATTCATGATCGTAACCTTCCACCGGTCGAGAATAGTCACAGCAGCATGCTCTATCTGGTGTAAAAAAGTAAATAGGCCTCCCTGTTTCTCCACTGCACCCATCCCACCACCCCAGGATAAAACTCTGGCAAGATCATTGCCAGTGCCAGCAGGTAGAATAGCAACAGGGGGAGGAGAAACGAAATTTTGCTTGTCTATGGCATTCAGAACCCACCCCACAGTACCATCTCCTCCACATACGAGAACTCTGAAGTGAGGCACCTTTCTGAATAAATAAAGACCCACCTCTGGGCCTTGTGCTGAGCTCAACTCAAATACCTGAACAGGATTAAGAAGGATATTCATCTGTTGCTTGAGAGAGTCCCCTCGACGAGCTCCACTTTTCTTGTTAATGAAAACCAACAAAGGCCTTGCATCTGCAGGCAAATCAACCAATTCATATCTTTGTTTCATCCGTACAGAATCATCCTTCTGATTGATTGATCCGCTTCTTTTCAACCCAGAGGTTGATTCAGTCTTGTTATCCCCAGCTCCATCATTATGTGAAACTCCTGTGCTGATTTCTCCATTGCGATTCTCATCCATTTGGCAAGAACCATTCACCGCTGGATTTGACTCTGCAGTGTTCTCTGTGGATGTATCAGCATTGCCACTGTGTCTAATGTCAGCAGAAGTTTCAGTTCCCTGTTTGTATTTCTTGCTTTGACTCCGGATAGTTGCACGTACCGATGAAGCAATTTCATTAGCTCCATATGTGATAGAGCTCAAAAATGCACCCGCAGAACTACGGTTCAACTCCTTGACAAAAAGTGGTGACAGGATCAACCTTTTGAAGGGGCCTAAATCACAAATGTCGCCTGTCTCGGTAGTCATATTAGTGTGGCAATCTACATGAACCAGTCGTTGACACCACAAGCAATACCATATAGGGGAACCACCAAGAAATGATCCACTACACGGCTCTTCACAGGAGCTACAGAAAGAAGTTTCATCAGGTAGATCCGTCATCTCTGTCCAACGAACAGTCCACTGATGCACGACATTATCATTTCCAAACATAGATACACACTTGCAATCCTTCTGAGCACTTGAGGAACACTCAAAATGAGCTACTGCACCACAAATGCTGCATCGATAGATATCTGAAGTGACAGCGGAACCAAGAGTTTGAGAAGGCGATGCATTCTTCAAGCACACACAGCAGTTTTGGTTCTTGCCACGCAACCCAAACTCCAGCTCCCAAGAATGAGGCGCCGTAGGAACCTTGTGCCTTGCCTTGGGATTTTTCTTCGACCGGGCTATAGCTTTCATCCAACTTAAATTGATATTGCGTCTCCATTGGAAGGCTGTGTAAAATATAGTGACTATTCCAACAAAGGCAGCTGCGAAACAAGAGATAACAAAGAAACGAGACTCGGCCAATTCTGCGGGGCTCTTATTGTTTCGGATGGAAAACCATGTATCAATTTCTTTATCATCATCCATCGCTCAACTAAACACTTAATCTCTACTCTACTTCCTCATCCCTGCCCCAAAGAAACTGTATAAAGTAATAAACATGAGCGCTGCACCTCAAAACCCACGCTCCTCAATCCTTGATGAAAATCACCACCGAATCCCC
+39313402 bytes read
+325135909 nanoseconds    
+39313402 bytes read
+317312739 nanoseconds    
+39313402 bytes read
+320004062 nanoseconds    
+39313402 bytes read
+319225499 nanoseconds    
+39313402 bytes read
+317186466 nanoseconds    
+39313402 bytes read
+315916955 nanoseconds    
+39313402 bytes read
+316430054 nanoseconds    
+39313402 bytes read
+319671110 nanoseconds    
+39313402 bytes read
+322340058 nanoseconds    
+39313402 bytes read
+331336449 nanoseconds    
+39313402 bytes read
+318090225 nanoseconds    
+39313402 bytes read
+320560842 nanoseconds    
+39313402 bytes read
+319894037 nanoseconds    
+39313402 bytes read
+317112113 nanoseconds    
+39313402 bytes read
+316913149 nanoseconds    
+39313402 bytes read
+317999041 nanoseconds    
+39313402 bytes read
+318700602 nanoseconds    
+39313402 bytes read
+317365987 nanoseconds    
+39313402 bytes read
+318075831 nanoseconds    
+39313402 bytes read
+338907332 nanoseconds    
+39313402 bytes read
+319903978 nanoseconds    
+39313402 bytes read
+319212497 nanoseconds    
+39313402 bytes read
+321914640 nanoseconds    
+39313402 bytes read
+317930296 nanoseconds    
+39313402 bytes read
+318849221 nanoseconds    
+39313402 bytes read
+318399486 nanoseconds    
+39313402 bytes read
+318385810 nanoseconds    
+39313402 bytes read
+318220079 nanoseconds    
+39313402 bytes read
+319113148 nanoseconds    
+39313402 bytes read
+315418220 nanoseconds    
+39313402 bytes read
+319356485 nanoseconds    
+39313402 bytes read
+320073386 nanoseconds    
+39313402 bytes read
+315925499 nanoseconds    
+39313402 bytes read
+317572216 nanoseconds    
+39313402 bytes read
+319692302 nanoseconds    
+39313402 bytes read
+316316526 nanoseconds    
+39313402 bytes read
+316849496 nanoseconds    
+39313402 bytes read
+317778969 nanoseconds    
+39313402 bytes read
+317346043 nanoseconds    
+39313402 bytes read
+316692811 nanoseconds    
+39313402 bytes read
+318255221 nanoseconds    
+39313402 bytes read
+318155818 nanoseconds    
+39313402 bytes read
+316805286 nanoseconds    
+39313402 bytes read
+317940116 nanoseconds    
+39313402 bytes read
+316895165 nanoseconds    
+39313402 bytes read
+321201355 nanoseconds    
+39313402 bytes read
+317616020 nanoseconds    
+39313402 bytes read
+326672555 nanoseconds    
+39313402 bytes read
+315998640 nanoseconds    
+39313402 bytes read
+315968594 nanoseconds    
+39313402 bytes read
+316574394 nanoseconds    
+39313402 bytes read
+317099271 nanoseconds    
+39313402 bytes read
+316363453 nanoseconds    
+39313402 bytes read
+316635738 nanoseconds    
+39313402 bytes read
+435390810 nanoseconds    
+39313402 bytes read
+321252045 nanoseconds    
+39313402 bytes read
+316824106 nanoseconds    
+39313402 bytes read
+315193277 nanoseconds    
+39313402 bytes read
+315405046 nanoseconds    
+39313402 bytes read
+316431505 nanoseconds    
+39313402 bytes read
+315591396 nanoseconds    
+39313402 bytes read
+317694268 nanoseconds    
+39313402 bytes read
+323118348 nanoseconds    
+39313402 bytes read
+315675442 nanoseconds    
+39313402 bytes read
+316142264 nanoseconds    
+39313402 bytes read
+319354810 nanoseconds    
+39313402 bytes read
+315271136 nanoseconds    
+39313402 bytes read
+316655894 nanoseconds    
+39313402 bytes read
+315986092 nanoseconds    
+39313402 bytes read
+317298981 nanoseconds    
+39313402 bytes read
+315903019 nanoseconds    
+39313402 bytes read
+358587910 nanoseconds    
+39313402 bytes read
+456720958 nanoseconds    
+39313402 bytes read
+320726269 nanoseconds    
+39313402 bytes read
+322668316 nanoseconds    
+39313402 bytes read
+315926617 nanoseconds    
+39313402 bytes read
+314646547 nanoseconds    
+39313402 bytes read
+330420442 nanoseconds    
+39313402 bytes read
+317947616 nanoseconds    
+39313402 bytes read
+316910624 nanoseconds    
+39313402 bytes read
+320618358 nanoseconds    
+39313402 bytes read
+317423528 nanoseconds    
+39313402 bytes read
+316621340 nanoseconds    
+39313402 bytes read
+317050290 nanoseconds    
+39313402 bytes read
+315989025 nanoseconds    
+39313402 bytes read
+316520017 nanoseconds    
+39313402 bytes read
+316337940 nanoseconds    
+39313402 bytes read
+328412462 nanoseconds    
+39313402 bytes read
+315664376 nanoseconds    
+39313402 bytes read
+316646891 nanoseconds    
+39313402 bytes read
+317108113 nanoseconds    
+39313402 bytes read
+316182689 nanoseconds    
+39313402 bytes read
+317021625 nanoseconds    
+39313402 bytes read
+317556438 nanoseconds    
+39313402 bytes read
+317116486 nanoseconds    
+39313402 bytes read
+317381662 nanoseconds    
+39313402 bytes read
+317840542 nanoseconds    
+39313402 bytes read
+316946559 nanoseconds    
+39313402 bytes read
+318690454 nanoseconds    
+39313402 bytes read
+316348171 nanoseconds    
 ```
