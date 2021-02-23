@@ -13,7 +13,7 @@ VirtualMultiArray has a ```find(T object, S objectMember, int maxIndices)``` met
 ```
 this lets the ```find()``` method calculate "member offset" as 0 as expected and finds 'X' element in array.
 
-It's not very accelerated currently(14/02/2021) but it can do this at "nearly-constant" time:
+It's not very accelerated currently but it can do this at "nearly-constant" time:
 
 ```
 preparing virtual array...
