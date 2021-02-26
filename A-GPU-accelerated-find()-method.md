@@ -346,4 +346,4 @@ consumed RAM bandwidth: 0.0175721MB/s
 
 ```
 
-An Intel **i7-6700K + GTX 1070** system achieves **46ms** timing. This is 5.2x faster than development computer, mainly due to graphics card memory performance.
+An Intel **i7-6700K + GTX 1070** system (https://pastebin.com/fFNuR1Lq) achieves **46ms** timing. This is 5.2x faster than development computer, mainly due to graphics card memory performance.
