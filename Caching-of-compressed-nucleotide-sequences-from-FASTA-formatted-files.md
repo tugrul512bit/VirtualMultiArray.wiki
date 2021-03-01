@@ -74,6 +74,4 @@ Lower response time than HDD, can store up to 24 GB (with A,C,G,T nucleotide seq
 
 System: FX8150 2.1GHz, 1 channel 1333MHz DDR3 RAM, 3x low-end graphics cards with pciev2.0 4x-8x-4x connections.
 
-When CPU is 3.6GHz, bandwidth increases to 295MB/s, single thread **latency becomes 17 microseconds**. Expected performance for a 8 thread Ryzen cpu: 600-700 MB/s. Threadripper: 1.5GB/s.
-
-Expected latency for Amd Ryzen/ Intel i7: closer to latency of pcie connection which is 1-2 microseconds.
+When CPU is 3.6GHz, bandwidth increases to 295MB/s, single thread **latency becomes 17 microseconds**. With a sub-sequence query for a single symbol (something like "25th position of 3rd sequence"), latency becomes **1 microsecond**.
