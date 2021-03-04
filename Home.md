@@ -49,4 +49,4 @@ for(size_t i=0;i<n;i++)
 }
 ```
 
-because once a thread is in awaiting state for data, it can yield its process and a new thread comes back into life and start doing something, until DMA operation (which doesn't use CPU) of the other thread is complete.
+because once a thread is in awaiting state for data, it can yield its process and a new thread comes back into life and starts doing something, until DMA operation (which doesn't use CPU) of the other thread is complete. DMA operations still feed on RAM's available bandwidth but at least CPU can use more threads on other tasks like computing math, saving data to HDD, accessing another virtual array or another index of same virtual array.
