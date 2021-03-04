@@ -11,7 +11,7 @@ Computing: pixel indexing is in z-order
 ```cpp
 #include "GraphicsCardSupplyDepot.h"
 #include "VirtualMultiArray.h"
-
+#include "CpuBenchmarker.h"
 
 // testing
 #include <iostream>
@@ -91,11 +91,11 @@ int main(int argC, char ** argV)
 
 	// n needs to be integer multiple of pageSize !!!!
 	const size_t n = width*height;
-	const size_t pageSize=width*4;
-	const int maxActivePagesPerGpu = 25;
+	const size_t pageSize=128;
+	const int maxActivePagesPerGpu =15;
 
-	VirtualMultiArray<Color> img(n,depot.requestGpus(),pageSize,maxActivePagesPerGpu);
-	VirtualMultiArray<Color> img2(n,depot.requestGpus(),pageSize,maxActivePagesPerGpu);
+	VirtualMultiArray<Color> img(n,depot.requestGpus(),pageSize,maxActivePagesPerGpu,{55,55,55});
+	VirtualMultiArray<Color> img2(n,depot.requestGpus(),pageSize,maxActivePagesPerGpu,{55,55,55});
 	std::cout<<"Starting cpu-compute on gpu-array"<<std::endl;
 
     #pragma omp parallel for num_threads(8) shared(img)
@@ -124,10 +124,11 @@ int main(int argC, char ** argV)
 
 
     // 2x blur
-    std::chrono::milliseconds t1 =  std::chrono::duration_cast< std::chrono::milliseconds >(std::chrono::system_clock::now().time_since_epoch());
+	{
+		CpuBenchmarker bench(n*54*sizeof(Color),"pixel stream for Gaussian Blur",n*54);
 
-		#pragma omp parallel for num_threads(8)
-		for(int i=0;i<n;i++)
+		#pragma omp parallel for num_threads(4)
+    	for(int i=0;i<n;i++)
 		{
 			auto center = img.get(zOrder[i]);
 			float v = 0;
@@ -144,7 +145,7 @@ int main(int argC, char ** argV)
 			img2.set(zOrder[i],center);
 		}
 
-		#pragma omp parallel for num_threads(8)
+		#pragma omp parallel for num_threads(4)
 		for(int i=0;i<n;i++)
 		{
 			auto center = img2.get(zOrder[i]);
@@ -161,8 +162,7 @@ int main(int argC, char ** argV)
 			center.val=v;
 			img.set(zOrder[i],center);
 		}
-    std::chrono::milliseconds t2 =  std::chrono::duration_cast< std::chrono::milliseconds >(std::chrono::system_clock::now().time_since_epoch());
-    std::cout<<((width*height*54.0*sizeof(Color))/((t2.count()-t1.count())/1000.0))/1000000.0<<"MB/s pixel bandwidth."<<std::endl;
+	}
     std::cout<<"blur complete. writing to file."<<std::endl;
 
 	std::ofstream my_Image ("mandelbrot.ppm");
