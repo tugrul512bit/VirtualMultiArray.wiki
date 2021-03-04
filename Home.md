@@ -27,3 +27,26 @@ for(size_t i=0;i<n;i++)
 it just works (for both Windows and Linux) much faster than HDD but limited by only total vram size of system. ```{50,50,50}``` integer vector elements can be tuned for data distribution ratio of graphics cards like ```{0,10,100}```, ```{1,2,1}``` etc which also equally affects bandwidth usage on cards. 1 means only 1 OpencL command queue for that card(similar to cuda-stream). { M > 1, N > 1, ..} means all cards have multiple command queues that overlap data transfers of both directions. Increasing this number makes better load balancing between elements by increasing possibility of two accessed elements going through different channels. 
 
 some VRAM + some cpu cycles = increased SSD lifespan for repeated temporary work
+
+Since this is a virtual-array that does I/O with graphics cards under the hood, you can use more threads than you CPU supports as logical cores. If your CPU has 8 cores / 8 threads, then
+
+```cpp
+#pragma omp parallel for num_threads(32)
+for(size_t i=0;i<n;i++) 
+{ 
+    arr[i]=(double)i;
+}
+```
+
+can be twice as fast as this:
+
+
+```cpp
+#pragma omp parallel for num_threads(8)
+for(size_t i=0;i<n;i++) 
+{ 
+    arr[i]=(double)i;
+}
+```
+
+because once a thread is in awaiting state for data, it can yield its process and a new thread comes back into life and start doing something, until DMA operation (which doesn't use CPU) of the other thread is complete.
