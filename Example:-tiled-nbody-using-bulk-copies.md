@@ -13,210 +13,45 @@
 int main()
 {
 	const int simd = mipp::N<float>();
+	std::cout<<"simd width: "<<simd<<std::endl;
 
-	const int n = simd * 3000;
+	const int n = simd * 5000;
+	std::cout<<"particles: "<< n <<std::endl;
 
 	GraphicsCardSupplyDepot depot;
-	VirtualMultiArray<float> xVir(n, depot.requestGpus(), 1000, 3, {3,3,3});
-	VirtualMultiArray<float> yVir(n, depot.requestGpus(), 1000, 3, { 3,3,3 });
-	VirtualMultiArray<float> zVir(n, depot.requestGpus(), 1000, 3, { 3,3,3 });
-	VirtualMultiArray<float> vxVir(n, depot.requestGpus(), 1000, 3, { 3,3,3 });
-	VirtualMultiArray<float> vyVir(n, depot.requestGpus(), 1000, 3, {3,3,3 });
-	VirtualMultiArray<float> vzVir(n, depot.requestGpus(), 1000, 3, {3,3,3 });
-
-
+	VirtualMultiArray<float> xVir(n, depot.requestGpus(), 1000, 1);
+	VirtualMultiArray<float> yVir(n, depot.requestGpus(), 1000, 1);
+	VirtualMultiArray<float> zVir(n, depot.requestGpus(), 1000, 1);
+	VirtualMultiArray<float> vxVir(n, depot.requestGpus(), 1000, 1);
+	VirtualMultiArray<float> vyVir(n, depot.requestGpus(), 1000, 1);
+	VirtualMultiArray<float> vzVir(n, depot.requestGpus(), 1000, 1);
 
 	mipp::Reg<float> smoothing = 0.0001f;
-
-	// scalar array access
-	{
-		CpuBenchmarker bench(n*n*sizeof(float)*3,"scalar get");
-
-		#pragma omp parallel for
-		for (int i = 0; i < n; i += simd)
-		{
-			std::vector<float> simdVecX0;
-			for (int j = 0; j < simd; j++)
-				simdVecX0.push_back(xVir.get(i + j));
-
-
-			std::vector<float> simdVecY0;
-			for (int j = 0; j < simd; j++)
-				simdVecY0.push_back(yVir.get(i + j));
-
-
-			std::vector<float> simdVecZ0;
-			for (int j = 0; j < simd; j++)
-				simdVecZ0.push_back(zVir.get(i + j));
-
-
-			std::vector<float> simdVecFX0(simd, 0);
-
-
-			std::vector<float> simdVecFY0(simd, 0);
-
-
-			std::vector<float> simdVecFZ0(simd, 0);
-
-
-
-			mipp::Reg<float> x0 = mipp::loadu(simdVecX0.data());
-			mipp::Reg<float> y0 = mipp::loadu(simdVecY0.data());
-			mipp::Reg<float> z0 = mipp::loadu(simdVecZ0.data());
-
-			mipp::Reg<float> fx0 = mipp::loadu(simdVecFX0.data());
-			mipp::Reg<float> fy0 = mipp::loadu(simdVecFY0.data());
-			mipp::Reg<float> fz0 = mipp::loadu(simdVecFZ0.data());
-
-			for (int ii = 0; ii < n; ii += simd)
-			{
-				std::vector<float> simdVecX;
-				for (int j = 0; j < simd; j++)
-					simdVecX.push_back(xVir.get(ii + j));
-
-
-				std::vector<float> simdVecY;
-				for (int j = 0; j < simd; j++)
-					simdVecY.push_back(yVir.get(ii + j));
-
-
-				std::vector<float> simdVecZ;
-				for (int j = 0; j < simd; j++)
-					simdVecZ.push_back(zVir.get(ii + j));
-
-
-				mipp::Reg<float> x = mipp::loadu(simdVecX.data());
-				mipp::Reg<float> y = mipp::loadu(simdVecY.data());
-				mipp::Reg<float> z = mipp::loadu(simdVecZ.data());
-
-				for (int k = 0; k < simd; k++)
-				{
-					x = mipp::rrot<float>(x);
-					y = mipp::rrot<float>(y);
-					z = mipp::rrot<float>(z);
-					mipp::Reg<float> dx = x - x0;
-					mipp::Reg<float> dy = y - y0;
-					mipp::Reg<float> dz = z - z0;
-
-					mipp::Reg<float> smoothed = dx * dx + dy * dy + dz * dz + smoothing;
-					mipp::Reg<float> r = mipp::rsqrt(smoothed);
-
-					mipp::Reg<float> r3 = r * r * r;
-
-					fx0 += dx * r3;
-					fy0 += dy * r3;
-					fz0 += dz * r3;
-				}
-
-			}
-
-			for (int j = 0; j < simd; j++)
-			{
-				vxVir.set(i + j, vxVir.get(i + j) + fx0[j]);
-				vyVir.set(i + j, vyVir.get(i + j) + fy0[j]);
-				vzVir.set(i + j, vzVir.get(i + j) + fz0[j]);
-			}
-
-		}
-	}
-
-
-	// bulk array access
-	{
-		CpuBenchmarker bench(n * n * sizeof(float) * 3, "bulk get");
-		const int tileSize = 1000;
-		#pragma omp parallel for
-		for (int i = 0; i < n; i += simd)
-		{
-			std::vector<float> simdVecX0 = xVir.readOnlyGetN(i, simd);
-			std::vector<float> simdVecY0 = yVir.readOnlyGetN(i, simd);
-			std::vector<float> simdVecZ0 = zVir.readOnlyGetN(i, simd);
-
-
-			std::vector<float> simdVecFX0(simd,0);
-			std::vector<float> simdVecFY0(simd, 0);
-			std::vector<float> simdVecFZ0(simd, 0);
-
-
-			mipp::Reg<float> x0 = mipp::loadu(simdVecX0.data());
-			mipp::Reg<float> y0 = mipp::loadu(simdVecY0.data());
-			mipp::Reg<float> z0 = mipp::loadu(simdVecZ0.data());
-
-			mipp::Reg<float> fx0 = mipp::loadu(simdVecFX0.data());
-			mipp::Reg<float> fy0 = mipp::loadu(simdVecFY0.data());
-			mipp::Reg<float> fz0 = mipp::loadu(simdVecFZ0.data());
-
-			for (int ii = 0; ii < n; ii += tileSize)
-			{
-				std::vector<float> simdVecX = xVir.readOnlyGetN(ii, tileSize);
-				std::vector<float> simdVecY = yVir.readOnlyGetN(ii, tileSize);
-				std::vector<float> simdVecZ = zVir.readOnlyGetN(ii, tileSize);
-
-
-				for (int ld = 0; ld < tileSize; ld += simd)
-				{
-					mipp::Reg<float> x = mipp::loadu(simdVecX.data()+ld);
-					mipp::Reg<float> y = mipp::loadu(simdVecY.data()+ld);
-					mipp::Reg<float> z = mipp::loadu(simdVecZ.data()+ld);
-
-
-					for (int k = 0; k < simd; k++)
-					{
-						x = mipp::rrot<float>(x);
-						y = mipp::rrot<float>(y);
-						z = mipp::rrot<float>(z);
-						mipp::Reg<float> dx = x - x0;
-						mipp::Reg<float> dy = y - y0;
-						mipp::Reg<float> dz = z - z0;
-
-						mipp::Reg<float> smoothed = dx * dx + dy * dy + dz * dz + smoothing;
-						mipp::Reg<float> r = mipp::rsqrt(smoothed);
-
-						mipp::Reg<float> r3 = r * r * r;
-
-						fx0 += dx * r3;
-						fy0 += dy * r3;
-						fz0 += dz * r3;
-					}
-				}
-
-			}
-
-			for (int j = 0; j < simd; j++)
-			{
-				vxVir.set(i + j, vxVir.get(i + j) + fx0[j]);
-				vyVir.set(i + j, vyVir.get(i + j) + fy0[j]);
-				vzVir.set(i + j, vzVir.get(i + j) + fz0[j]);
-			}
-
-		}
-	}
-
-
 	// mapped array access
 	{
-		CpuBenchmarker bench(n * n * sizeof(float) * 3, "mapped access");
+		CpuBenchmarker bench(((size_t)n) * n * sizeof(float) * 3, "mapped access");
 		const int tileSize = 1000;
+		const int regTile = 100;
 		#pragma omp parallel for
-		for (int i = 0; i < n; i += simd)
+		for (int i = 0; i < n; i += regTile)
 		{
-			std::vector<float> simdVecX0 = xVir.readOnlyGetN(i, simd);
-			std::vector<float> simdVecY0 = yVir.readOnlyGetN(i, simd);
-			std::vector<float> simdVecZ0 = zVir.readOnlyGetN(i, simd);
+			mipp::Reg<float> x0[regTile];
+			mipp::Reg<float> y0[regTile];
+			mipp::Reg<float> z0[regTile];
 
+			mipp::Reg<float> fx0[regTile];
+			mipp::Reg<float> fy0[regTile];
+			mipp::Reg<float> fz0[regTile];
 
-			std::vector<float> simdVecFX0(simd, 0);
-			std::vector<float> simdVecFY0(simd, 0);
-			std::vector<float> simdVecFZ0(simd, 0);
-
-
-			mipp::Reg<float> x0 = mipp::loadu(simdVecX0.data());
-			mipp::Reg<float> y0 = mipp::loadu(simdVecY0.data());
-			mipp::Reg<float> z0 = mipp::loadu(simdVecZ0.data());
-
-			mipp::Reg<float> fx0 = mipp::loadu(simdVecFX0.data());
-			mipp::Reg<float> fy0 = mipp::loadu(simdVecFY0.data());
-			mipp::Reg<float> fz0 = mipp::loadu(simdVecFZ0.data());
+			for(int j=0;j<regTile;j++)
+			{
+				x0[j] = xVir.get(i+j);
+				y0[j] = yVir.get(i+j);
+				z0[j] = zVir.get(i+j);
+				fx0[j]=0.0f;
+				fy0[j]=0.0f;
+				fz0[j]=0.0f;
+			}
 
 			for (int ii = 0; ii < n; ii += tileSize)
 			{
@@ -236,14 +71,11 @@ int main()
 								mipp::Reg<float> z = mipp::load(ptrZ + ld);
 
 
-								for (int k = 0; k < simd; k++)
+								for(int reg = 0; reg < regTile; reg++)
 								{
-									x = mipp::rrot<float>(x);
-									y = mipp::rrot<float>(y);
-									z = mipp::rrot<float>(z);
-									const mipp::Reg<float> dx = mipp::sub(x,x0);
-									const mipp::Reg<float> dy = mipp::sub(y,y0);
-									const mipp::Reg<float> dz = mipp::sub(z,z0);
+									const mipp::Reg<float> dx = mipp::sub(x,x0[reg]);
+									const mipp::Reg<float> dy = mipp::sub(y,y0[reg]);
+									const mipp::Reg<float> dz = mipp::sub(z,z0[reg]);
 									const mipp::Reg<float> dx2 = mipp::mul(dx,dx);
 									const mipp::Reg<float> dy2 = mipp::mul(dy,dy);
 									const mipp::Reg<float> dz2 = mipp::mul(dz,dz);
@@ -253,10 +85,12 @@ int main()
 									const mipp::Reg<float> r = mipp::rsqrt(smoothed);
 									const mipp::Reg<float> r3 = mipp::mul(mipp::mul(r, r), r);
 
-									fx0 = mipp::fmadd(dx, r3, fx0);
-									fy0 = mipp::fmadd(dy, r3, fy0);
-									fz0 = mipp::fmadd(dz, r3, fz0);
+									fx0[reg] = mipp::fmadd(dx, r3, fx0[reg]);
+									fy0[reg] = mipp::fmadd(dy, r3, fy0[reg]);
+									fz0[reg] = mipp::fmadd(dz, r3, fz0[reg]);
 								}
+
+
 							}
 						}, false, true, false);
 					}, false, true, false);
@@ -264,11 +98,11 @@ int main()
 
 			}
 
-			for (int j = 0; j < simd; j++)
+			for(int j=0;j<regTile;j++)
 			{
-				vxVir.set(i + j, vxVir.get(i + j) + fx0[j]);
-				vyVir.set(i + j, vyVir.get(i + j) + fy0[j]);
-				vzVir.set(i + j, vzVir.get(i + j) + fz0[j]);
+				vxVir.set(i+j, vxVir.get(i+j) + mipp::hadd(fx0[j]));
+				vyVir.set(i+j, vyVir.get(i+j) + mipp::hadd(fy0[j]));
+				vzVir.set(i+j, vzVir.get(i+j) + mipp::hadd(fz0[j]));
 			}
 
 		}
@@ -277,4 +111,12 @@ int main()
 	return 0;
 }
 
+
+```
+Ubuntu 18.04 LTS, g++-10, fx8150 (2.1GHz) output:
+
+```
+simd width: 8
+particles: 40000
+mapped access: 4547373914 nanoseconds     (bandwidth = 4222.22 MB/s) 
 ```
