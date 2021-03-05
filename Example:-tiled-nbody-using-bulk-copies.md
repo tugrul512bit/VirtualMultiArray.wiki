@@ -1,3 +1,5 @@
+Vectorization library from: https://github.com/aff3ct/MIPP
+
 ```cpp
 #include "GraphicsCardSupplyDepot.h"
 #include "VirtualMultiArray.h"
