@@ -124,3 +124,18 @@ simd width: 8
 particles: 40000
 mapped access: 3813243273 nanoseconds     (bandwidth = 5035.08 MB/s) 
 ```
+
+Windows 10, Visual Studio 2019 (2.1GHz):
+
+```
+simd width: 8
+particles: 40000
+mapped access: 9047568600 nanoseconds     (bandwidth = 2122.12 MB/s)
+```
+
+Windows 10, Visual Studio 2019 (3.6GHz):
+```
+simd width: 8
+particles: 40000
+mapped access: 4366219200 nanoseconds     (bandwidth = 4397.40 MB/s)
+```
