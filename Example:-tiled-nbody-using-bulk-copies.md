@@ -37,22 +37,18 @@ int main()
 		#pragma omp parallel for
 		for (int i = 0; i < n; i += regTile)
 		{
-			mipp::Reg<float> x0[regTile];
-			mipp::Reg<float> y0[regTile];
-			mipp::Reg<float> z0[regTile];
+			std::vector<float> x0 = xVir.readOnlyGetN(i,regTile);
+			std::vector<float> y0 = yVir.readOnlyGetN(i,regTile);
+			std::vector<float> z0 = zVir.readOnlyGetN(i,regTile);
 
-			mipp::Reg<float> fx0[regTile];
-			mipp::Reg<float> fy0[regTile];
-			mipp::Reg<float> fz0[regTile];
-
+			mipp::Reg<float> fma1[regTile];
+			mipp::Reg<float> fma2[regTile];
+			mipp::Reg<float> fma3[regTile];
 			for(int j=0;j<regTile;j++)
 			{
-				x0[j] = xVir.get(i+j);
-				y0[j] = yVir.get(i+j);
-				z0[j] = zVir.get(i+j);
-				fx0[j]=0.0f;
-				fy0[j]=0.0f;
-				fz0[j]=0.0f;
+				fma1[j]=0.0f;
+				fma2[j]=0.0f;
+				fma3[j]=0.0f;
 			}
 
 			for (int ii = 0; ii < n; ii += tileSize)
@@ -65,7 +61,7 @@ int main()
 						zVir.mappedReadWriteAccess(ii, tileSize, [&, ii](float* ptrZ1) {
 							const float* __restrict__ const ptrZ = ptrZ1 + ii;
 
-
+							for(int reg0 = 0; reg0 < regTile; reg0+=4)
 							for (int ld = 0; ld < tileSize; ld += simd)
 							{
 								mipp::Reg<float> x = mipp::load(ptrX + ld);
@@ -73,11 +69,16 @@ int main()
 								mipp::Reg<float> z = mipp::load(ptrZ + ld);
 
 
-								for(int reg = 0; reg < regTile; reg++)
+								for(int reg1 = 0; reg1<4; reg1++)
 								{
-									const mipp::Reg<float> dx = mipp::sub(x,x0[reg]);
-									const mipp::Reg<float> dy = mipp::sub(y,y0[reg]);
-									const mipp::Reg<float> dz = mipp::sub(z,z0[reg]);
+									const int reg = reg0 + reg1;
+									const mipp::Reg<float> x0r = x0[reg];
+									const mipp::Reg<float> y0r = y0[reg];
+									const mipp::Reg<float> z0r = z0[reg];
+
+									const mipp::Reg<float> dx = mipp::sub(x,x0r);
+									const mipp::Reg<float> dy = mipp::sub(y,y0r);
+									const mipp::Reg<float> dz = mipp::sub(z,z0r);
 									const mipp::Reg<float> dx2 = mipp::mul(dx,dx);
 									const mipp::Reg<float> dy2 = mipp::mul(dy,dy);
 									const mipp::Reg<float> dz2 = mipp::mul(dz,dz);
@@ -87,9 +88,11 @@ int main()
 									const mipp::Reg<float> r = mipp::rsqrt(smoothed);
 									const mipp::Reg<float> r3 = mipp::mul(mipp::mul(r, r), r);
 
-									fx0[reg] = mipp::fmadd(dx, r3, fx0[reg]);
-									fy0[reg] = mipp::fmadd(dy, r3, fy0[reg]);
-									fz0[reg] = mipp::fmadd(dz, r3, fz0[reg]);
+
+
+									fma1[reg] = mipp::fmadd(dx, r3, fma1[reg]);
+									fma2[reg] = mipp::fmadd(dy, r3, fma2[reg]);
+									fma3[reg] = mipp::fmadd(dz, r3, fma3[reg]);
 								}
 
 
@@ -102,9 +105,9 @@ int main()
 
 			for(int j=0;j<regTile;j++)
 			{
-				vxVir.set(i+j, vxVir.get(i+j) + mipp::hadd(fx0[j]));
-				vyVir.set(i+j, vyVir.get(i+j) + mipp::hadd(fy0[j]));
-				vzVir.set(i+j, vzVir.get(i+j) + mipp::hadd(fz0[j]));
+				vxVir.set(i+j, vxVir.get(i+j) + mipp::hadd(fma1[j]));
+				vyVir.set(i+j, vyVir.get(i+j) + mipp::hadd(fma2[j]));
+				vzVir.set(i+j, vzVir.get(i+j) + mipp::hadd(fma3[j]));
 			}
 
 		}
@@ -113,14 +116,11 @@ int main()
 	return 0;
 }
 
-}
-
-
 ```
 Ubuntu 18.04 LTS, g++-10, fx8150 (2.1GHz) output:
 
 ```
 simd width: 8
 particles: 40000
-mapped access: 3962991708 nanoseconds     (bandwidth = 4844.82 MB/s)  
+mapped access: 3813243273 nanoseconds     (bandwidth = 5035.08 MB/s) 
 ```
