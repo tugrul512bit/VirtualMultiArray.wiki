@@ -9,7 +9,9 @@
 #include "omp.h"
 
 // a simd tool from github
+#define MIPP_ALIGNED_LOADS
 #include "mipp/mipp.h"
+
 int main()
 {
 	const int simd = mipp::N<float>();
@@ -55,13 +57,13 @@ int main()
 
 			for (int ii = 0; ii < n; ii += tileSize)
 			{
-				std::vector<float> simdVecX = xVir.readOnlyGetN(ii, tileSize);
+
 				xVir.mappedReadWriteAccess(ii, tileSize, [&,ii](float* ptrX1) {
-					float* __restrict__ const ptrX = ptrX1 + ii;
+					const float* __restrict__ const ptrX = ptrX1 + ii;
 					yVir.mappedReadWriteAccess(ii, tileSize, [&,ii](float* ptrY1) {
-						float* __restrict__ const ptrY = ptrY1 + ii;
-						yVir.mappedReadWriteAccess(ii, tileSize, [&, ii](float* ptrZ1) {
-							float* __restrict__ const ptrZ = ptrZ1 + ii;
+						const float* __restrict__ const ptrY = ptrY1 + ii;
+						zVir.mappedReadWriteAccess(ii, tileSize, [&, ii](float* ptrZ1) {
+							const float* __restrict__ const ptrZ = ptrZ1 + ii;
 
 
 							for (int ld = 0; ld < tileSize; ld += simd)
@@ -111,6 +113,8 @@ int main()
 	return 0;
 }
 
+}
+
 
 ```
 Ubuntu 18.04 LTS, g++-10, fx8150 (2.1GHz) output:
@@ -118,5 +122,5 @@ Ubuntu 18.04 LTS, g++-10, fx8150 (2.1GHz) output:
 ```
 simd width: 8
 particles: 40000
-mapped access: 4547373914 nanoseconds     (bandwidth = 4222.22 MB/s) 
+mapped access: 3962991708 nanoseconds     (bandwidth = 4844.82 MB/s)  
 ```
