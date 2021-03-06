@@ -142,3 +142,5 @@ particles: 40000
 mapped access performance per coordinate data and pair-force update: 446952219 nanoseconds     
 (bandwidth = 42957.61 MB/s)      (throughput = 0.28 nanoseconds per iteration) 
 ```
+
+Tiling size (100 and 1000) are too much for only 16 registers of Bulldozer core. So it runs on L1 cache instead. Also 0.28 nanoseconds per force compute means **64 GFLOPS** performance. This is a reasonable nbody compute-performance for a non-turbo fx8150.
