@@ -19,27 +19,29 @@ int main()
 	const int simd = mipp::N<float>();
 	std::cout<<"simd width: "<<simd<<std::endl;
 
-	const int n = simd * 5000;
+	const int n = simd * 40000;
 	std::cout<<"particles: "<< n <<std::endl;
 
 	GraphicsCardSupplyDepot depot;
-	VirtualMultiArray<float> xVir(n, depot.requestGpus(), 1000, 1);
-	VirtualMultiArray<float> yVir(n, depot.requestGpus(), 1000, 1);
-	VirtualMultiArray<float> zVir(n, depot.requestGpus(), 1000, 1);
-	VirtualMultiArray<float> vxVir(n, depot.requestGpus(), 1000, 1);
-	VirtualMultiArray<float> vyVir(n, depot.requestGpus(), 1000, 1);
-	VirtualMultiArray<float> vzVir(n, depot.requestGpus(), 1000, 1);
+	VirtualMultiArray<float> xVir(n, depot.requestGpus(), 4000, 1,{5,15,10});
+	VirtualMultiArray<float> yVir(n, depot.requestGpus(), 4000, 1,{5,15,10});
+	VirtualMultiArray<float> zVir(n, depot.requestGpus(), 4000, 1,{5,15,10});
+	VirtualMultiArray<float> vxVir(n, depot.requestGpus(), 4000, 1,{5,15,10});
+	VirtualMultiArray<float> vyVir(n, depot.requestGpus(), 4000, 1,{5,15,10});
+	VirtualMultiArray<float> vzVir(n, depot.requestGpus(), 4000, 1,{5,15,10});
 
 	// if you dont initialize data, floating point NaN values slow down the speed too much
 	{
-		for(int i=0;i<n;i++)
+		CpuBenchmarker init(0,"init");
+		#pragma omp parallel for
+		for(int i=0;i<n;i+=1000)
 		{
-			xVir.set(i,i);
-			yVir.set(i,i);
-			zVir.set(i,i);
-			vxVir.set(i,i);
-			vyVir.set(i,i);
-			vzVir.set(i,i);
+			xVir.mappedReadWriteAccess(i,1000,[i](float * ptr){ for(int j=i;j<i+1000;j++) ptr[j]=j; },false,false,true);
+			yVir.mappedReadWriteAccess(i,1000,[i](float * ptr){ for(int j=i;j<i+1000;j++) ptr[j]=j; },false,false,true);
+			zVir.mappedReadWriteAccess(i,1000,[i](float * ptr){ for(int j=i;j<i+1000;j++) ptr[j]=j; },false,false,true);
+			vxVir.mappedReadWriteAccess(i,1000,[i](float * ptr){ for(int j=i;j<i+1000;j++) ptr[j]=j; },false,false,true);
+			vyVir.mappedReadWriteAccess(i,1000,[i](float * ptr){ for(int j=i;j<i+1000;j++) ptr[j]=j; },false,false,true);
+			vzVir.mappedReadWriteAccess(i,1000,[i](float * ptr){ for(int j=i;j<i+1000;j++) ptr[j]=j; },false,false,true);
 		}
 	}
 
@@ -47,10 +49,10 @@ int main()
 	mipp::Reg<float> smoothing = 0.0001f;
 	// mapped array access
 	{
-		CpuBenchmarker bench(((size_t)n) * n * sizeof(float) * 3, "mapped access performance per coordinate data and pair-force update",((size_t)n)*n);
-		const int tileSize = 1000;
-		const int regTile = 200;
-		#pragma omp parallel for
+		CpuBenchmarker bench(((size_t)n) * n * sizeof(float) * 3, "mapped access for force-calc",((size_t)n)*n);
+		const int tileSize = 4000;
+		const int regTile = 500;
+		#pragma omp parallel for num_threads(32) schedule(dynamic)
 		for (int i = 0; i < n; i += regTile)
 		{
 			std::vector<float> x0 = xVir.readOnlyGetN(i,regTile);
@@ -135,13 +137,15 @@ int main()
 ```
 
 
-Ubuntu 18.04 LTS, g++-10, fx8150 (3.6GHz) output:
+Output with Ubuntu 18.04 LTS, g++-10, fx8150 3.6GHz (turbo off):
 
 ```
 simd width: 8
-particles: 40000
-mapped access performance per coordinate data and pair-force update: 374728985 nanoseconds     
-(bandwidth = 51237.03 MB/s)      (throughput = 0.23 nanoseconds per iteration)
+particles: 320000
+init: 30201703 nanoseconds    
+mapped access for force-calc: 20695184462 nanoseconds     
+(bandwidth = 59376.13 MB/s)      
+(throughput = 0.20 nanoseconds per iteration) 
 ```
 
-Tiling sizes (200 register tile + 1000 virtual array tile) are too much for just 16 registers of Bulldozer core. So it runs on L1 cache instead. Also 0.23 nanoseconds per force compute means **78 GFLOPS** performance. This is a reasonable nbody compute-performance for a non-turbo fx8150 without fitting a whole tile into 16 registers.
+Tiling sizes (500 registers tile + 4000 virtual array tile) are too much for just 16 registers of Bulldozer core. So it runs on L1 cache instead. Also 0.20 nanoseconds per force compute means **90 GFLOPS** performance. This is a reasonable nbody compute-performance for a non-turbo fx8150 without fitting a whole tile into 16 registers. Bandwidth value shows input x,y,z values of inner particle loop. For every particle, 12bytes (3x floats) are read from memory. Rest(such as fused-multiply-add registers) are not counted in this. When they are added, real bandwidth is 3x of the value, ~180GB/s for this sample and looks like a combination of L1 bandwidth + register bandwidth (some iterations might have been cached by compiler's optimizations).
