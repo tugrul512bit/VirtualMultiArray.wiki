@@ -49,7 +49,7 @@ int main()
 	{
 		CpuBenchmarker bench(((size_t)n) * n * sizeof(float) * 3, "mapped access performance per coordinate data and pair-force update",((size_t)n)*n);
 		const int tileSize = 1000;
-		const int regTile = 100;
+		const int regTile = 200;
 		#pragma omp parallel for
 		for (int i = 0; i < n; i += regTile)
 		{
@@ -77,7 +77,7 @@ int main()
 						zVir.mappedReadWriteAccess(ii, tileSize, [&, ii](float* ptrZ1) {
 							const float* __restrict__ const ptrZ = ptrZ1 + ii;
 
-							for(int reg0 = 0; reg0 < regTile; reg0+=4)
+
 							for (int ld = 0; ld < tileSize; ld += simd)
 							{
 								mipp::Reg<float> x = mipp::load(ptrX + ld);
@@ -85,9 +85,9 @@ int main()
 								mipp::Reg<float> z = mipp::load(ptrZ + ld);
 
 
-								for(int reg1 = 0; reg1<4; reg1++)
+								for(int reg0 = 0; reg0 < regTile; reg0++)
 								{
-									const int reg = reg0 + reg1;
+									const int reg = reg0 ;
 									const mipp::Reg<float> x0r = x0[reg];
 									const mipp::Reg<float> y0r = y0[reg];
 									const mipp::Reg<float> z0r = z0[reg];
@@ -131,6 +131,7 @@ int main()
 
 	return 0;
 }
+
 ```
 
 
@@ -139,8 +140,8 @@ Ubuntu 18.04 LTS, g++-10, fx8150 (3.6GHz) output:
 ```
 simd width: 8
 particles: 40000
-mapped access performance per coordinate data and pair-force update: 446952219 nanoseconds     
-(bandwidth = 42957.61 MB/s)      (throughput = 0.28 nanoseconds per iteration) 
+mapped access performance per coordinate data and pair-force update: 374728985 nanoseconds     
+(bandwidth = 51237.03 MB/s)      (throughput = 0.23 nanoseconds per iteration)
 ```
 
-Tiling size (100 and 1000) are too much for only 16 registers of Bulldozer core. So it runs on L1 cache instead. Also 0.28 nanoseconds per force compute means **64 GFLOPS** performance. This is a reasonable nbody compute-performance for a non-turbo fx8150.
+Tiling sizes (200 register tile + 1000 virtual array tile) are too much for just 16 registers of Bulldozer core. So it runs on L1 cache instead. Also 0.23 nanoseconds per force compute means **78 GFLOPS** performance. This is a reasonable nbody compute-performance for a non-turbo fx8150 without fitting a whole tile into 16 registers.
