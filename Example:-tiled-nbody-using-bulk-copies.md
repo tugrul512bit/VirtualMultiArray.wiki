@@ -118,9 +118,10 @@ int main()
 	return 0;
 }
 
-Due to uninitialized (a lot of NaN) data, floating point operations are too slow. Without initialization:
-
 ```
+
+**Due to uninitialized (a lot of NaN) data, floating point operations are too slow. Performance without initialization:**
+
 Ubuntu 18.04 LTS, g++-10, fx8150 (2.1GHz) output:
 
 ```
