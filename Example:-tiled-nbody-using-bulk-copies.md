@@ -30,10 +30,24 @@ int main()
 	VirtualMultiArray<float> vyVir(n, depot.requestGpus(), 1000, 1);
 	VirtualMultiArray<float> vzVir(n, depot.requestGpus(), 1000, 1);
 
+	// if you dont initialize data, floating point NaN values slow down the speed too much
+	{
+		for(int i=0;i<n;i++)
+		{
+			xVir.set(i,i);
+			yVir.set(i,i);
+			zVir.set(i,i);
+			vxVir.set(i,i);
+			vyVir.set(i,i);
+			vzVir.set(i,i);
+		}
+	}
+
+
 	mipp::Reg<float> smoothing = 0.0001f;
 	// mapped array access
 	{
-		CpuBenchmarker bench(((size_t)n) * n * sizeof(float) * 3, "mapped access");
+		CpuBenchmarker bench(((size_t)n) * n * sizeof(float) * 3, "mapped access performance per coordinate data and pair-force update",((size_t)n)*n);
 		const int tileSize = 1000;
 		const int regTile = 100;
 		#pragma omp parallel for
@@ -117,30 +131,14 @@ int main()
 
 	return 0;
 }
-
 ```
 
-**Due to uninitialized (a lot of NaN) data, floating point operations are too slow. Performance without initialization:**
 
-Ubuntu 18.04 LTS, g++-10, fx8150 (2.1GHz) output:
+Ubuntu 18.04 LTS, g++-10, fx8150 (3.6GHz) output:
 
 ```
 simd width: 8
 particles: 40000
-mapped access: 3813243273 nanoseconds     (bandwidth = 5035.08 MB/s) 
-```
-
-Windows 10, Visual Studio 2019 (2.1GHz):
-
-```
-simd width: 8
-particles: 40000
-mapped access: 9047568600 nanoseconds     (bandwidth = 2122.12 MB/s)
-```
-
-Windows 10, Visual Studio 2019 (3.6GHz):
-```
-simd width: 8
-particles: 40000
-mapped access: 4366219200 nanoseconds     (bandwidth = 4397.40 MB/s)
+mapped access performance per coordinate data and pair-force update: 446952219 nanoseconds     
+(bandwidth = 42957.61 MB/s)      (throughput = 0.28 nanoseconds per iteration) 
 ```
