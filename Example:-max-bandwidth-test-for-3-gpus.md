@@ -4,14 +4,10 @@ Following program uses array of objects with object size of 120KB to push pcie b
 * card2: pcie v2.0 8x (theoretical maximum bandwidth: 4000 MB/s)
 * card3: pcie v2.0 4x (theoretical maximum bandwidth: 2000 MB/s)
 
-memMult parameter given to VirtualMultiArray constructor: ```{5 /* 4x pcie */, 10 /* 8x pcie */, 5 /* 4x pcie */}```
 
 **Achieved total bandwidth: 3866 MB/s**
 
 Due to development computer having only single channel ddr3 RAM at 1333MHz, the "Doctor" class instance construction, its movement and destruction takes some bandwidth too. Theoretical maximum bandwidth of DDR3 RAM at 1333MHz is 10600 MB/s. Even just constructing and destroying each class instance is equivalent to 5300MB/s. These operations are not for free. Both vram-pcie-ram transfers and ram-ram transfers share the same RAM bandwidth of 10600MB/s. 
-
-Current version also supports auto-tuning multipliers(i.e. {5,10,5}) by a benchmarking class in ```#include "PcieBandwidthBenchmarker.h"``` header(https://github.com/tugrul512bit/VirtualMultiArray/wiki/Auto-tuning-combined-bandwidth). 
-
 
 ```cpp
 #include "GraphicsCardSupplyDepot.h"
