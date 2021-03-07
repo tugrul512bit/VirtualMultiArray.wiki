@@ -6,7 +6,7 @@ Following program uses array of objects with object size of 120KB to push pcie b
 
 memMult parameter given to VirtualMultiArray constructor: ```{5 /* 4x pcie */, 10 /* 8x pcie */, 5 /* 4x pcie */}```
 
-**Achieved total bandwidth: 3510 MB/s**
+**Achieved total bandwidth: 3866 MB/s**
 
 Due to development computer having only single channel ddr3 RAM at 1333MHz, the "Doctor" class instance construction, its movement and destruction takes some bandwidth too. Theoretical maximum bandwidth of DDR3 RAM at 1333MHz is 10600 MB/s. Even just constructing and destroying each class instance is equivalent to 5300MB/s. These operations are not for free. Both vram-pcie-ram transfers and ram-ram transfers share the same RAM bandwidth of 10600MB/s. 
 
@@ -16,6 +16,7 @@ Current version also supports auto-tuning multipliers(i.e. {5,10,5}) by a benchm
 ```cpp
 #include "GraphicsCardSupplyDepot.h"
 #include "VirtualMultiArray.h"
+#include "PcieBandwidthBenchmarker.h"
 
 // testing
 #include <iostream>
@@ -53,7 +54,7 @@ int main(int argC, char ** argV)
 		const size_t pageSize=1;
 		const int maxActivePagesPerGpu = 1;
 
-		VirtualMultiArray<DoctorInfo> floatArray(n,depot.requestGpus(),pageSize,maxActivePagesPerGpu,{5,10,5});
+		VirtualMultiArray<DoctorInfo> floatArray(n,depot.requestGpus(),pageSize,maxActivePagesPerGpu,PcieBandwidthBenchmarker().bestBandwidth(10));
 
 
 		#pragma omp parallel for
@@ -64,8 +65,8 @@ int main(int argC, char ** argV)
 
 
 		std::chrono::milliseconds t1 =  std::chrono::duration_cast< std::chrono::milliseconds >(std::chrono::system_clock::now().time_since_epoch());
-		#pragma omp parallel for
-		for(size_t i=0;i<8;i++)
+		#pragma omp parallel for num_threads(32)
+		for(size_t i=0;i<32;i++)
 		{
 			std::random_device rd;
 			std::mt19937 rng(rd());
