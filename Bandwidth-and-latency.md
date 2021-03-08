@@ -8,13 +8,13 @@ With **random-access** pattern and page size = 1, maximum average bandwidth and 
 
 results:
 
-**write bandwidth: 4233 MB/s** (writing to graphics card for page-update means a read after write)
+* write bandwidth: **4233 MB/s** (writing to graphics card for page-update means a read after write)
 
-**read bandwidth: 6055 MB/s**
+* read bandwidth: **6055 MB/s**
 
-**write latency: 25697 nanoseconds**
+* write latency: **25697 nanoseconds**
 
-**read latency: 17765 nanoseconds**
+* read latency: **17765 nanoseconds**
 
 Due to development computer having only single channel ddr3 RAM at 1333MHz (which has only 10600MB/s bandwidth), construction of too large objects on stack decreases overall DMA bandwidth between graphics card memory and RAM.
 
@@ -105,6 +105,8 @@ int main()
 ```
 
 output:
+
+(cpu has 8 logical cores but benchmark code doesn't use math so i/o latencies can be optimized by using many more threads)
 
 ```
 scalar set, 1threads: 12182103 nanoseconds     (bandwidth = 1075.94 MB/s)      (throughput = 487284.12 nanoseconds per iteration) 
