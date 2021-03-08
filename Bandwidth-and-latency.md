@@ -49,7 +49,7 @@ If virtual array is needed as a read-only data source for both sequential and ra
 * A write triggering a page-fault is actually a write(of old data) followed by a read(of new data) so it does double amount of work and has less average bandwidth than just a read triggering a page fault. Due to this, writes scale to less threads (like 8 on a 8 core cpu) than reads (up to 64 threads for 8 core cpu).
 * Interleaved opencl data channels (independent graphics card data copy lanes) may cause lower performance for strided access to elements if the pcie topology is very asymmetrical and the number of channels(or number of elements per page) is not a prime number. For example, using 17 as number of total channels (or size of page) is good for escaping low performance when elements are accessed like 0,2,4,6,.. or 1,11,21,31,41,... This way, strided access does not always arrive at same graphics card. Tuning page size may not be possible for some algorithms but tuning opencl channels is very easy. Number of active pages depends on number of channels so the more channels there are the more caching there is. It only needs to have equal or more frozen pages (total pages) than active pages. Having all pages active means all data is on RAM and there is not point of using a virtual array. 
 
-Source code for random-access max bandwidth & min latency test:
+# Source code for random-access max bandwidth & min latency test:
 
 ```cpp
 #include "GraphicsCardSupplyDepot.h"
@@ -531,3 +531,59 @@ scalar set, 64threads: 43973339 nanoseconds     (bandwidth = 0.29 MB/s)      (th
 scalar get, 64threads: 30242336 nanoseconds     (bandwidth = 0.42 MB/s)      (throughput = 18901.46 nanoseconds per iteration) 
 
 ```
+
+Single-thread access performance per page(per graphics card opencl data channel):
+
+```
+scalar set: 698751 nanoseconds     (bandwidth = 750.32 MB/s)     <---- gt1030
+scalar set: 353396 nanoseconds     (bandwidth = 1483.57 MB/s)    <---- k420 #1
+scalar set: 747921 nanoseconds     (bandwidth = 700.99 MB/s)     <---- k420 #1
+scalar set: 688019 nanoseconds     (bandwidth = 762.03 MB/s)     <---- gt1030
+scalar set: 349214 nanoseconds     (bandwidth = 1501.34 MB/s)    <---- k420 #1
+scalar set: 744247 nanoseconds     (bandwidth = 704.45 MB/s)     <---- k420 #1
+scalar set: 687288 nanoseconds     (bandwidth = 762.84 MB/s)     
+scalar set: 350730 nanoseconds     (bandwidth = 1494.85 MB/s)     
+scalar set: 757650 nanoseconds     (bandwidth = 691.99 MB/s)     
+scalar set: 688658 nanoseconds     (bandwidth = 761.32 MB/s)     
+scalar set: 350202 nanoseconds     (bandwidth = 1497.10 MB/s)     
+scalar set: 744332 nanoseconds     (bandwidth = 704.37 MB/s)     
+scalar set: 685233 nanoseconds     (bandwidth = 765.12 MB/s)     
+scalar set: 348773 nanoseconds     (bandwidth = 1503.24 MB/s)     
+scalar set: 752406 nanoseconds     (bandwidth = 696.82 MB/s)     
+scalar set: 687659 nanoseconds     (bandwidth = 762.42 MB/s)     
+scalar set: 348244 nanoseconds     (bandwidth = 1505.52 MB/s)     
+scalar set: 744723 nanoseconds     (bandwidth = 704.00 MB/s)     
+scalar set: 686572 nanoseconds     (bandwidth = 763.63 MB/s)     
+scalar set: 353398 nanoseconds     (bandwidth = 1483.56 MB/s)     
+scalar set: 747481 nanoseconds     (bandwidth = 701.41 MB/s)     
+scalar set: 688354 nanoseconds     (bandwidth = 761.65 MB/s)     
+scalar set: 355543 nanoseconds     (bandwidth = 1474.61 MB/s)     
+scalar set: 741487 nanoseconds     (bandwidth = 707.08 MB/s)     
+scalar set: 690397 nanoseconds     (bandwidth = 759.40 MB/s)     
+scalar get: 683646 nanoseconds     (bandwidth = 766.90 MB/s)     
+scalar get: 349947 nanoseconds     (bandwidth = 1498.19 MB/s)     
+scalar get: 751107 nanoseconds     (bandwidth = 698.02 MB/s)     
+scalar get: 689224 nanoseconds     (bandwidth = 760.69 MB/s)     
+scalar get: 348975 nanoseconds     (bandwidth = 1502.37 MB/s)     
+scalar get: 745463 nanoseconds     (bandwidth = 703.31 MB/s)     
+scalar get: 684979 nanoseconds     (bandwidth = 765.41 MB/s)     
+scalar get: 349885 nanoseconds     (bandwidth = 1498.46 MB/s)     
+scalar get: 742869 nanoseconds     (bandwidth = 705.76 MB/s)     
+scalar get: 325463 nanoseconds     (bandwidth = 1610.90 MB/s)     
+scalar get: 179616 nanoseconds     (bandwidth = 2918.94 MB/s)     
+scalar get: 368598 nanoseconds     (bandwidth = 1422.38 MB/s)     
+scalar get: 326722 nanoseconds     (bandwidth = 1604.69 MB/s)     
+scalar get: 172963 nanoseconds     (bandwidth = 3031.21 MB/s)     
+scalar get: 366453 nanoseconds     (bandwidth = 1430.71 MB/s)     
+scalar get: 327639 nanoseconds     (bandwidth = 1600.20 MB/s)     
+scalar get: 174292 nanoseconds     (bandwidth = 3008.10 MB/s)     
+scalar get: 367108 nanoseconds     (bandwidth = 1428.16 MB/s)     
+scalar get: 327970 nanoseconds     (bandwidth = 1598.59 MB/s)     
+scalar get: 172072 nanoseconds     (bandwidth = 3046.91 MB/s)     
+scalar get: 367022 nanoseconds     (bandwidth = 1428.49 MB/s)     
+scalar get: 325872 nanoseconds     (bandwidth = 1608.88 MB/s)     
+scalar get: 179071 nanoseconds     (bandwidth = 2927.82 MB/s)     
+scalar get: 365247 nanoseconds     (bandwidth = 1435.43 MB/s)     
+scalar get: 325645 nanoseconds     (bandwidth = 1610.00 MB/s)   
+```
+Half of bandwidth comes from pcie v2.0 x8 card which is the first K420 card plugged on x16 bridge but shares it with gt1030 50%/50% and gt1030 can not go above x4 so the remaining x4 is wasted here. Last K420 is on a x4 bridge so there is no loss in there.
