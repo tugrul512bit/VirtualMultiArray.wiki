@@ -1,4 +1,4 @@
-**Sequential access** pattern and page size > 1 (if object is small, then page size >> 1) lowers minimum access latency to just nanoseconds or a microsecond depending on access method being bulk or scalar.
+**Sequential access** pattern and page size > 1 (if object is small, then page size >> 1) lowers minimum access latency to just nanoseconds or a microsecond depending on access method being bulk or scalar. For example, in [tiled-nbody](https://github.com/tugrul512bit/VirtualMultiArray/wiki/Example:-tiled-nbody-using-bulk-copies) example, average access latency for 3D coordinate data goes down to 0.08 nanoseconds (since it was tested on 8 core cpu, per-core latency was close to 1 nanosecond, with bulk-access).
 
 With **random-access** pattern and page size = 1, maximum average bandwidth and minimum average latency for the following graphics card topology:
 
@@ -8,17 +8,19 @@ With **random-access** pattern and page size = 1, maximum average bandwidth and 
 
 results:
 
-* write bandwidth: **4233 MB/s** (writing to graphics card for page-update means a read after write)
+* write bandwidth (object size = 512kB): **4233 MB/s** (writing to graphics card for page-update means a read after write)
 
-* read bandwidth: **6055 MB/s**
+* read bandwidth (object size = 512kB): **6055 MB/s**
 
-* write latency: **25697 nanoseconds**
+* write latency (object size = 8 bytes): **25697 nanoseconds**
 
-* read latency: **17765 nanoseconds**
+* read latency (object size = 8 bytes): **17765 nanoseconds**
 
-Due to development computer having only single channel ddr3 RAM at 1333MHz (which has only 10600MB/s bandwidth), construction of too large objects on stack decreases overall DMA bandwidth between graphics card memory and RAM.
+So, **random-access **can not have both high bandwidth and low latency. User needs to balance it towards one of these points. With sequential access on the other hand, 50%+ of peak performances can be achieved. Something like 3-4GB/s bandwidth and 1 microsecond(or less) latency. Localized accesses make use of page cache. This random access example does not have localized accesses so page size is chosen as 1.
 
-Random-access max bandwidth test source code:
+Due to development computer having only single channel ddr3 RAM at 1333MHz (which has only 10600MB/s bandwidth), construction of too large objects on stack decreases overall DMA bandwidth between graphics card memory and RAM. When objects are small enough to fit L1-L2 caches, their construction & destruction shouldn't harm the bandwidth of DMA transfers.
+
+Source code for random-access max bandwidth & min latency test:
 
 ```cpp
 #include "GraphicsCardSupplyDepot.h"
