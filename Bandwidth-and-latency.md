@@ -16,16 +16,14 @@ Sequential access pattern has some locality after the first access. Once any ele
 
 Caching is made on page-level and higher page size means lesser element access latency on average. But in multi-threaded access, page-locking causes heavy contention and performance decreases. To overcome this, each thread should access a different region of array instead of same page. For example, a thread 1 can access first page while a second thread can access second page concurrently. If number of concurrent accesses are needed to be increased, then ```memMult``` parameter of constructor of virtual array needs higher values. For example, if memMult contains ```{10,10,20}``` then it can have 40 concurrent pages for updating/accessing.
 
-With **random-access** pattern and page size = 1, maximum average bandwidth and minimum average latency for the following graphics card topology:
+# Random Access
 
-* card1: pcie v2.0 4x (theoretical maximum bandwidth: 2000 MB/s)
-* card2: pcie v2.0 8x (theoretical maximum bandwidth: 4000 MB/s)
-* card3: pcie v2.0 4x (theoretical maximum bandwidth: 2000 MB/s)
+Random access pattern is the weak point of caching of this virtual array. If randomly indexing does not land on close-enough elements, then paging with more than 1 elements causes latency problems because of fetching unnecessary elements from cards. But random access pattern is strong point for VRAM (video memory). A card can access any element within its VRAM in constant time regardless of position of element. So, randomly accessing is not much of a problem if object(element type) has enough bytes to make up for the minimum pcie access latency.
 
+**Random-access-pattern** can not have both high bandwidth and low latency at the same time. Object size decides the performance of random-access. Just single char elements are randomly-accessed at minimum pcie latency (several or more microseconds) and 1-2 MB/s bandwidth. Objects of 512kB size are accessed with 5-10 GB/s bandwidth and 100 - 150 microseconds latency. For randomly accessing 4kB objects (as in HDD benchmarking), it is closer to the low-latency side.
 
-So, **random-access-pattern** can not have both high bandwidth and low latency. User needs to balance it towards one of these points. With sequential access on the other hand, 50%+ of peak performances can be achieved. Something like 3-4GB/s bandwidth and 1 microsecond(or less) latency. Localized accesses make use of page cache but too big page makes many threads conflict on same page cache and causes lock/mutex contention. To speed-up access to sequentially-accessed very-big pages, all threads should access a different page.
+With sequential access, both moderate bandwidth and moderate latency performances can be achieved at the same time, regardless of element size but with proper tuning on page size.
 
-Due to development computer having only single channel ddr3 RAM at 1333MHz (which has only 10600MB/s bandwidth), construction of too large objects on stack decreases overall DMA bandwidth between graphics card memory and RAM. When objects are small enough to fit L1-L2 caches, their construction & destruction shouldn't harm the bandwidth of DMA transfers.
 
 Source code for random-access max bandwidth & min latency test:
 
