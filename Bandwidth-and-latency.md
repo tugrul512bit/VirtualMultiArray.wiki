@@ -18,7 +18,7 @@ results:
 
 Due to development computer having only single channel ddr3 RAM at 1333MHz (which has only 10600MB/s bandwidth), construction of too large objects on stack decreases overall DMA bandwidth between graphics card memory and RAM.
 
-Random-access max bandwidth test source code ():
+Random-access max bandwidth test source code:
 
 ```cpp
 #include "GraphicsCardSupplyDepot.h"
