@@ -537,10 +537,10 @@ Single-thread access performance per page(per graphics card opencl data channel)
 ```
 scalar set: 698751 nanoseconds     (bandwidth = 750.32 MB/s)     <---- gt1030
 scalar set: 353396 nanoseconds     (bandwidth = 1483.57 MB/s)    <---- k420 #1
-scalar set: 747921 nanoseconds     (bandwidth = 700.99 MB/s)     <---- k420 #1
+scalar set: 747921 nanoseconds     (bandwidth = 700.99 MB/s)     <---- k420 #2
 scalar set: 688019 nanoseconds     (bandwidth = 762.03 MB/s)     <---- gt1030
 scalar set: 349214 nanoseconds     (bandwidth = 1501.34 MB/s)    <---- k420 #1
-scalar set: 744247 nanoseconds     (bandwidth = 704.45 MB/s)     <---- k420 #1
+scalar set: 744247 nanoseconds     (bandwidth = 704.45 MB/s)     <---- k420 #2
 scalar set: 687288 nanoseconds     (bandwidth = 762.84 MB/s)     
 scalar set: 350730 nanoseconds     (bandwidth = 1494.85 MB/s)     
 scalar set: 757650 nanoseconds     (bandwidth = 691.99 MB/s)     
