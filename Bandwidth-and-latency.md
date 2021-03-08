@@ -1,4 +1,4 @@
-Before getting into details, here is some benchmark data from development system that has 3 low-end old graphics cards (pcie v2 x4 + x8 + x4) and 8 cpu cores at 2.1GHz(fx8150)  (source code is at the end of this page):
+Before getting into details, here is some benchmark data from development system that has 3 low-end old graphics cards (pcie v2 x4 + x8 + x4) and 8 cpu cores (source code is at the end of this page):
 
 * random write bandwidth (object size = 512kB, 8 threads): **4233 MB/s**
 
@@ -7,6 +7,10 @@ Before getting into details, here is some benchmark data from development system
 * random write latency (object size = 8 bytes, 64 threads): **25697 nanoseconds**
 
 * random read latency (object size = 8 bytes, 64 threads): **17765 nanoseconds**
+
+* RAM bandwidth: 10600 MB/s (single channel ddr3 at 1333 MHz)
+
+* L1 cache bandwidth: ~200 GB/s (fx8150 at 2.1GHz)
 
 Not all object types have same read/write efficiency, not all objects have same size, not all algorithms have same access pattern, so there is always a balance between bandwidth and latency which can be optimized by tuning the parameters of virtual array.
 
