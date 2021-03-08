@@ -49,7 +49,7 @@ If virtual array is needed as a read-only data source for both sequential and ra
 * A write triggering a page-fault is actually a write(of old data) followed by a read(of new data) so it does double amount of work and has less average bandwidth than just a read triggering a page fault. Due to this, writes scale to less threads (like 8 on a 8 core cpu) than reads (up to 64 threads for 8 core cpu).
 * Interleaved opencl data channels (independent graphics card data copy lanes) may cause lower performance for strided access to elements if the pcie topology is very asymmetrical and the number of channels(or number of elements per page) is not a prime number. For example, using 17 as number of total channels (or size of page) is good for escaping low performance when elements are accessed like 0,2,4,6,.. or 1,11,21,31,41,... This way, strided access does not always arrive at same graphics card. Tuning page size may not be possible for some algorithms but tuning opencl channels is very easy. Number of active pages depends on number of channels so the more channels there are the more caching there is. It only needs to have equal or more frozen pages (total pages) than active pages. Having all pages active means all data is on RAM and there is not point of using a virtual array. 
 
-# Source code for random-access max bandwidth & min latency test:
+## Source code for random-access max bandwidth & min latency test:
 
 ```cpp
 #include "GraphicsCardSupplyDepot.h"
