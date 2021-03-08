@@ -8,7 +8,7 @@ Before getting into details, here is some benchmark data from development system
 
 * random read latency (object size = 8 bytes, 64 threads): **17765 nanoseconds**
 
-* RAM bandwidth: 10600 MB/s (single channel ddr3 at 1333 MHz)
+* RAM: 10600 MB/s (single channel ddr3 at 1333 MHz), ~80 nanoseconds latency
 
 * L1 cache bandwidth: ~200 GB/s (fx8150 at 2.1GHz)
 
@@ -22,7 +22,7 @@ Caching is made on page-level and higher page size means lesser element access l
 
 # Sequential Bulk Access
 
-Similar to a scalar access, bulk access is made of pci-e data transfer and page locking but with multiple of them at once that reduces average latency greatly. In the [tiled nbody example](https://github.com/tugrul512bit/VirtualMultiArray/wiki/Example:-tiled-nbody-using-bulk-copies), average latency per x,y,z position float data is 0.08 nanoseconds. This is orders of magnitude faster than scalar get/set methods. Since each bulk access is still single-threaded, it is scalable to multiple threads and can hide i/o latencies behind math operations in a many-threaded application.
+Similar to a scalar access, bulk access is made of pci-e data transfer and page locking but with multiple of them at once that reduces average latency greatly. In the [tiled nbody example](https://github.com/tugrul512bit/VirtualMultiArray/wiki/Example:-tiled-nbody-using-bulk-copies), average latency per x,y,z position float data is **0.08 nanoseconds**. This is orders of magnitude faster than scalar get/set methods. Since each bulk access is still single-threaded, it is scalable to multiple threads and can hide i/o latencies behind math operations in a many-threaded application.
 
 Sequential access is capable of achieving both moderate bandwidth and moderate latency performances regardless of object/element size. But it needs proper tuning of page size.
 
@@ -36,7 +36,17 @@ Random access pattern is the weak point of caching of this virtual array. If ran
 
 This is not very different than scalar version except the reduction of lock-latency and increased bandwidth. Since it does multiple data copies, it works better with page size > 1. With page size > 1 setting, it is a combination of sequential access and random access and has good performance. But not as good as sequential bulk access. In sequential version, a thread may update a cache and next thread can directly benefit from that cache, especially when bulk access regions overlap.
 
-If virtual array is needed as a read-only data source for both sequential and random access patterns concurrently, then it can be duplicated with different settings, one with M number of elements per page (sequential-access) and another with only 1 element per page (random-access).
+If virtual array is needed as a read-only data source for both sequential and random access patterns concurrently, then it can be duplicated with different settings, one with M number of elements per page (sequential-access) and another with only 1 element per page (random-access). Or, index list of random-access can be prepared and sorted before accessing array. For example, if there is a ray-tracer with rays randomly scattered, then they can be sorted on their location or their direction so that neighboring rays on the list can point to similar elements in virtual array.
+
+# Limitations For Concurrency:
+
+* Even though the virtual array can serve to many more threads than logical cores of cpu, there is still limited DMA capability per graphics card. Some cards have only 1 async copy engine, some cards have 5 engines. Using too many opencl channels(in ```memMult``` vector elements) may not help much.
+* Some algorithms may not have enough work to hide the latency of i/o
+* There may not be enough RAM bandwidth for all tasks and doing any DMA between RAM and VRAM can only steal bandwidth from other tasks, unless they run in L1/L2/L3 caches. Effects of this is visible on the development computer with 1-channel low frequency RAM. (6GB/s achieved instead of 8GB).
+* Too big page and sequential multithreaded access means lock-based contention, lowered performance.
+* Very few active pages (in ```memMult``` vector parameter of constructor) can not overlap enough I/O
+* Virtual arrays have their own opencl contexts so multiple virtual arrays may not enable extra concurrency on same graphics card, unless they are backed by different cards.
+
 
 
 Source code for random-access max bandwidth & min latency test:
@@ -125,7 +135,7 @@ int main()
 }
 ```
 
-output:
+**output for bandwidth test:**
 
 (cpu has 8 logical cores but benchmark code doesn't use math so i/o latencies can be optimized by using many more threads)
 
@@ -322,5 +332,202 @@ scalar get, 63threads: 136367146 nanoseconds     (bandwidth = 6055.37 MB/s)     
 scalar set, 64threads: 229655008 nanoseconds     (bandwidth = 3652.70 MB/s)      (throughput = 143534.38 nanoseconds per iteration) 
 scalar get, 64threads: 149184573 nanoseconds     (bandwidth = 5622.97 MB/s)      (throughput = 93240.36 nanoseconds per iteration) 
 ===================================================================
+
+```
+
+**output for latency test:**
+
+```
+scalar set, 1threads: 775379 nanoseconds     (bandwidth = 0.26 MB/s)      (throughput = 31015.16 nanoseconds per iteration) 
+scalar get, 1threads: 687111 nanoseconds     (bandwidth = 0.29 MB/s)      (throughput = 27484.44 nanoseconds per iteration) 
+===================================================================
+scalar set, 2threads: 1481587 nanoseconds     (bandwidth = 0.27 MB/s)      (throughput = 29631.74 nanoseconds per iteration) 
+scalar get, 2threads: 1340220 nanoseconds     (bandwidth = 0.30 MB/s)      (throughput = 26804.40 nanoseconds per iteration) 
+===================================================================
+scalar set, 3threads: 1797816 nanoseconds     (bandwidth = 0.33 MB/s)      (throughput = 23970.88 nanoseconds per iteration) 
+scalar get, 3threads: 2074213 nanoseconds     (bandwidth = 0.29 MB/s)      (throughput = 27656.17 nanoseconds per iteration) 
+===================================================================
+scalar set, 4threads: 2395437 nanoseconds     (bandwidth = 0.33 MB/s)      (throughput = 23954.37 nanoseconds per iteration) 
+scalar get, 4threads: 2355648 nanoseconds     (bandwidth = 0.34 MB/s)      (throughput = 23556.48 nanoseconds per iteration) 
+===================================================================
+scalar set, 5threads: 2679745 nanoseconds     (bandwidth = 0.37 MB/s)      (throughput = 21437.96 nanoseconds per iteration) 
+scalar get, 5threads: 2531960 nanoseconds     (bandwidth = 0.39 MB/s)      (throughput = 20255.68 nanoseconds per iteration) 
+===================================================================
+scalar set, 6threads: 3162010 nanoseconds     (bandwidth = 0.38 MB/s)      (throughput = 21080.07 nanoseconds per iteration) 
+scalar get, 6threads: 3128207 nanoseconds     (bandwidth = 0.38 MB/s)      (throughput = 20854.71 nanoseconds per iteration) 
+===================================================================
+scalar set, 7threads: 5707680 nanoseconds     (bandwidth = 0.25 MB/s)      (throughput = 32615.31 nanoseconds per iteration) 
+scalar get, 7threads: 4907178 nanoseconds     (bandwidth = 0.29 MB/s)      (throughput = 28041.02 nanoseconds per iteration) 
+===================================================================
+scalar set, 8threads: 6860253 nanoseconds     (bandwidth = 0.23 MB/s)      (throughput = 34301.26 nanoseconds per iteration) 
+scalar get, 8threads: 5315239 nanoseconds     (bandwidth = 0.30 MB/s)      (throughput = 26576.19 nanoseconds per iteration) 
+===================================================================
+scalar set, 9threads: 6429525 nanoseconds     (bandwidth = 0.28 MB/s)      (throughput = 28575.67 nanoseconds per iteration) 
+scalar get, 9threads: 4644863 nanoseconds     (bandwidth = 0.39 MB/s)      (throughput = 20643.84 nanoseconds per iteration) 
+===================================================================
+scalar set, 10threads: 6719968 nanoseconds     (bandwidth = 0.30 MB/s)      (throughput = 26879.87 nanoseconds per iteration) 
+scalar get, 10threads: 5123617 nanoseconds     (bandwidth = 0.39 MB/s)      (throughput = 20494.47 nanoseconds per iteration) 
+===================================================================
+scalar set, 11threads: 6249698 nanoseconds     (bandwidth = 0.35 MB/s)      (throughput = 22726.17 nanoseconds per iteration) 
+scalar get, 11threads: 5820089 nanoseconds     (bandwidth = 0.38 MB/s)      (throughput = 21163.96 nanoseconds per iteration) 
+===================================================================
+scalar set, 12threads: 6781972 nanoseconds     (bandwidth = 0.35 MB/s)      (throughput = 22606.57 nanoseconds per iteration) 
+scalar get, 12threads: 6077518 nanoseconds     (bandwidth = 0.39 MB/s)      (throughput = 20258.39 nanoseconds per iteration) 
+===================================================================
+scalar set, 13threads: 8207094 nanoseconds     (bandwidth = 0.32 MB/s)      (throughput = 25252.60 nanoseconds per iteration) 
+scalar get, 13threads: 6717351 nanoseconds     (bandwidth = 0.39 MB/s)      (throughput = 20668.77 nanoseconds per iteration) 
+===================================================================
+scalar set, 14threads: 8003595 nanoseconds     (bandwidth = 0.35 MB/s)      (throughput = 22867.41 nanoseconds per iteration) 
+scalar get, 14threads: 7916573 nanoseconds     (bandwidth = 0.35 MB/s)      (throughput = 22618.78 nanoseconds per iteration) 
+===================================================================
+scalar set, 15threads: 10907122 nanoseconds     (bandwidth = 0.28 MB/s)      (throughput = 29085.66 nanoseconds per iteration) 
+scalar get, 15threads: 7968167 nanoseconds     (bandwidth = 0.38 MB/s)      (throughput = 21248.45 nanoseconds per iteration) 
+===================================================================
+scalar set, 16threads: 9558783 nanoseconds     (bandwidth = 0.33 MB/s)      (throughput = 23896.96 nanoseconds per iteration) 
+scalar get, 16threads: 8267326 nanoseconds     (bandwidth = 0.39 MB/s)      (throughput = 20668.31 nanoseconds per iteration) 
+===================================================================
+scalar set, 17threads: 10073492 nanoseconds     (bandwidth = 0.34 MB/s)      (throughput = 23702.33 nanoseconds per iteration) 
+scalar get, 17threads: 8438056 nanoseconds     (bandwidth = 0.40 MB/s)      (throughput = 19854.25 nanoseconds per iteration) 
+===================================================================
+scalar set, 18threads: 10673598 nanoseconds     (bandwidth = 0.34 MB/s)      (throughput = 23719.11 nanoseconds per iteration) 
+scalar get, 18threads: 8885470 nanoseconds     (bandwidth = 0.41 MB/s)      (throughput = 19745.49 nanoseconds per iteration) 
+===================================================================
+scalar set, 19threads: 11552160 nanoseconds     (bandwidth = 0.33 MB/s)      (throughput = 24320.34 nanoseconds per iteration) 
+scalar get, 19threads: 9343927 nanoseconds     (bandwidth = 0.41 MB/s)      (throughput = 19671.43 nanoseconds per iteration) 
+===================================================================
+scalar set, 20threads: 12859166 nanoseconds     (bandwidth = 0.31 MB/s)      (throughput = 25718.33 nanoseconds per iteration) 
+scalar get, 20threads: 9409615 nanoseconds     (bandwidth = 0.43 MB/s)      (throughput = 18819.23 nanoseconds per iteration) 
+===================================================================
+scalar set, 21threads: 13598789 nanoseconds     (bandwidth = 0.31 MB/s)      (throughput = 25902.46 nanoseconds per iteration) 
+scalar get, 21threads: 10512361 nanoseconds     (bandwidth = 0.40 MB/s)      (throughput = 20023.54 nanoseconds per iteration) 
+===================================================================
+scalar set, 22threads: 13383799 nanoseconds     (bandwidth = 0.33 MB/s)      (throughput = 24334.18 nanoseconds per iteration) 
+scalar get, 22threads: 10994953 nanoseconds     (bandwidth = 0.40 MB/s)      (throughput = 19990.82 nanoseconds per iteration) 
+===================================================================
+scalar set, 23threads: 15157911 nanoseconds     (bandwidth = 0.30 MB/s)      (throughput = 26361.58 nanoseconds per iteration) 
+scalar get, 23threads: 10704141 nanoseconds     (bandwidth = 0.43 MB/s)      (throughput = 18615.90 nanoseconds per iteration) 
+===================================================================
+scalar set, 24threads: 14424164 nanoseconds     (bandwidth = 0.33 MB/s)      (throughput = 24040.27 nanoseconds per iteration) 
+scalar get, 24threads: 10943030 nanoseconds     (bandwidth = 0.44 MB/s)      (throughput = 18238.38 nanoseconds per iteration) 
+===================================================================
+scalar set, 25threads: 15539480 nanoseconds     (bandwidth = 0.32 MB/s)      (throughput = 24863.17 nanoseconds per iteration) 
+scalar get, 25threads: 11598444 nanoseconds     (bandwidth = 0.43 MB/s)      (throughput = 18557.51 nanoseconds per iteration) 
+===================================================================
+scalar set, 26threads: 16848910 nanoseconds     (bandwidth = 0.31 MB/s)      (throughput = 25921.40 nanoseconds per iteration) 
+scalar get, 26threads: 12475135 nanoseconds     (bandwidth = 0.42 MB/s)      (throughput = 19192.52 nanoseconds per iteration) 
+===================================================================
+scalar set, 27threads: 17207401 nanoseconds     (bandwidth = 0.31 MB/s)      (throughput = 25492.45 nanoseconds per iteration) 
+scalar get, 27threads: 12855699 nanoseconds     (bandwidth = 0.42 MB/s)      (throughput = 19045.48 nanoseconds per iteration) 
+===================================================================
+scalar set, 28threads: 17406686 nanoseconds     (bandwidth = 0.32 MB/s)      (throughput = 24866.69 nanoseconds per iteration) 
+scalar get, 28threads: 13323661 nanoseconds     (bandwidth = 0.42 MB/s)      (throughput = 19033.80 nanoseconds per iteration) 
+===================================================================
+scalar set, 29threads: 17401004 nanoseconds     (bandwidth = 0.33 MB/s)      (throughput = 24001.38 nanoseconds per iteration) 
+scalar get, 29threads: 13861620 nanoseconds     (bandwidth = 0.42 MB/s)      (throughput = 19119.48 nanoseconds per iteration) 
+===================================================================
+scalar set, 30threads: 18672946 nanoseconds     (bandwidth = 0.32 MB/s)      (throughput = 24897.26 nanoseconds per iteration) 
+scalar get, 30threads: 14482698 nanoseconds     (bandwidth = 0.41 MB/s)      (throughput = 19310.26 nanoseconds per iteration) 
+===================================================================
+scalar set, 31threads: 19652565 nanoseconds     (bandwidth = 0.32 MB/s)      (throughput = 25358.15 nanoseconds per iteration) 
+scalar get, 31threads: 14443398 nanoseconds     (bandwidth = 0.43 MB/s)      (throughput = 18636.64 nanoseconds per iteration) 
+===================================================================
+scalar set, 32threads: 21329163 nanoseconds     (bandwidth = 0.30 MB/s)      (throughput = 26661.45 nanoseconds per iteration) 
+scalar get, 32threads: 14717053 nanoseconds     (bandwidth = 0.43 MB/s)      (throughput = 18396.32 nanoseconds per iteration) 
+===================================================================
+scalar set, 33threads: 20671709 nanoseconds     (bandwidth = 0.32 MB/s)      (throughput = 25056.62 nanoseconds per iteration) 
+scalar get, 33threads: 15607363 nanoseconds     (bandwidth = 0.42 MB/s)      (throughput = 18918.02 nanoseconds per iteration) 
+===================================================================
+scalar set, 34threads: 21466749 nanoseconds     (bandwidth = 0.32 MB/s)      (throughput = 25255.00 nanoseconds per iteration) 
+scalar get, 34threads: 15369478 nanoseconds     (bandwidth = 0.44 MB/s)      (throughput = 18081.74 nanoseconds per iteration) 
+===================================================================
+scalar set, 35threads: 22612456 nanoseconds     (bandwidth = 0.31 MB/s)      (throughput = 25842.81 nanoseconds per iteration) 
+scalar get, 35threads: 16459988 nanoseconds     (bandwidth = 0.43 MB/s)      (throughput = 18811.41 nanoseconds per iteration) 
+===================================================================
+scalar set, 36threads: 24057681 nanoseconds     (bandwidth = 0.30 MB/s)      (throughput = 26730.76 nanoseconds per iteration) 
+scalar get, 36threads: 16742066 nanoseconds     (bandwidth = 0.43 MB/s)      (throughput = 18602.30 nanoseconds per iteration) 
+===================================================================
+scalar set, 37threads: 23602835 nanoseconds     (bandwidth = 0.31 MB/s)      (throughput = 25516.58 nanoseconds per iteration) 
+scalar get, 37threads: 17221780 nanoseconds     (bandwidth = 0.43 MB/s)      (throughput = 18618.14 nanoseconds per iteration) 
+===================================================================
+scalar set, 38threads: 24565287 nanoseconds     (bandwidth = 0.31 MB/s)      (throughput = 25858.20 nanoseconds per iteration) 
+scalar get, 38threads: 17165844 nanoseconds     (bandwidth = 0.44 MB/s)      (throughput = 18069.31 nanoseconds per iteration) 
+===================================================================
+scalar set, 39threads: 25516865 nanoseconds     (bandwidth = 0.31 MB/s)      (throughput = 26171.14 nanoseconds per iteration) 
+scalar get, 39threads: 18000459 nanoseconds     (bandwidth = 0.43 MB/s)      (throughput = 18462.01 nanoseconds per iteration) 
+===================================================================
+scalar set, 40threads: 26223964 nanoseconds     (bandwidth = 0.31 MB/s)      (throughput = 26223.96 nanoseconds per iteration) 
+scalar get, 40threads: 18427086 nanoseconds     (bandwidth = 0.43 MB/s)      (throughput = 18427.09 nanoseconds per iteration) 
+===================================================================
+scalar set, 41threads: 26128392 nanoseconds     (bandwidth = 0.31 MB/s)      (throughput = 25491.11 nanoseconds per iteration) 
+scalar get, 41threads: 18313751 nanoseconds     (bandwidth = 0.45 MB/s)      (throughput = 17867.07 nanoseconds per iteration) 
+===================================================================
+scalar set, 42threads: 26615889 nanoseconds     (bandwidth = 0.32 MB/s)      (throughput = 25348.47 nanoseconds per iteration) 
+scalar get, 42threads: 19843875 nanoseconds     (bandwidth = 0.42 MB/s)      (throughput = 18898.93 nanoseconds per iteration) 
+===================================================================
+scalar set, 43threads: 27027507 nanoseconds     (bandwidth = 0.32 MB/s)      (throughput = 25141.87 nanoseconds per iteration) 
+scalar get, 43threads: 20750677 nanoseconds     (bandwidth = 0.41 MB/s)      (throughput = 19302.96 nanoseconds per iteration) 
+===================================================================
+scalar set, 44threads: 28400287 nanoseconds     (bandwidth = 0.31 MB/s)      (throughput = 25818.44 nanoseconds per iteration) 
+scalar get, 44threads: 20710109 nanoseconds     (bandwidth = 0.42 MB/s)      (throughput = 18827.37 nanoseconds per iteration) 
+===================================================================
+scalar set, 45threads: 29395492 nanoseconds     (bandwidth = 0.31 MB/s)      (throughput = 26129.33 nanoseconds per iteration) 
+scalar get, 45threads: 21895064 nanoseconds     (bandwidth = 0.41 MB/s)      (throughput = 19462.28 nanoseconds per iteration) 
+===================================================================
+scalar set, 46threads: 29247109 nanoseconds     (bandwidth = 0.31 MB/s)      (throughput = 25432.27 nanoseconds per iteration) 
+scalar get, 46threads: 21262042 nanoseconds     (bandwidth = 0.43 MB/s)      (throughput = 18488.73 nanoseconds per iteration) 
+===================================================================
+scalar set, 47threads: 30160650 nanoseconds     (bandwidth = 0.31 MB/s)      (throughput = 25668.64 nanoseconds per iteration) 
+scalar get, 47threads: 21535305 nanoseconds     (bandwidth = 0.44 MB/s)      (throughput = 18327.92 nanoseconds per iteration) 
+===================================================================
+scalar set, 48threads: 30803548 nanoseconds     (bandwidth = 0.31 MB/s)      (throughput = 25669.62 nanoseconds per iteration) 
+scalar get, 48threads: 22243446 nanoseconds     (bandwidth = 0.43 MB/s)      (throughput = 18536.21 nanoseconds per iteration) 
+===================================================================
+scalar set, 49threads: 31935437 nanoseconds     (bandwidth = 0.31 MB/s)      (throughput = 26069.74 nanoseconds per iteration) 
+scalar get, 49threads: 22011816 nanoseconds     (bandwidth = 0.45 MB/s)      (throughput = 17968.83 nanoseconds per iteration) 
+===================================================================
+scalar set, 50threads: 32482311 nanoseconds     (bandwidth = 0.31 MB/s)      (throughput = 25985.85 nanoseconds per iteration) 
+scalar get, 50threads: 22274637 nanoseconds     (bandwidth = 0.45 MB/s)      (throughput = 17819.71 nanoseconds per iteration) 
+===================================================================
+scalar set, 51threads: 32682591 nanoseconds     (bandwidth = 0.31 MB/s)      (throughput = 25633.40 nanoseconds per iteration) 
+scalar get, 51threads: 23114274 nanoseconds     (bandwidth = 0.44 MB/s)      (throughput = 18128.84 nanoseconds per iteration) 
+===================================================================
+scalar set, 52threads: 35620261 nanoseconds     (bandwidth = 0.29 MB/s)      (throughput = 27400.20 nanoseconds per iteration) 
+scalar get, 52threads: 22784131 nanoseconds     (bandwidth = 0.46 MB/s)      (throughput = 17526.25 nanoseconds per iteration) 
+===================================================================
+scalar set, 53threads: 35105602 nanoseconds     (bandwidth = 0.30 MB/s)      (throughput = 26494.79 nanoseconds per iteration) 
+scalar get, 53threads: 25174488 nanoseconds     (bandwidth = 0.42 MB/s)      (throughput = 18999.61 nanoseconds per iteration) 
+===================================================================
+scalar set, 54threads: 35553065 nanoseconds     (bandwidth = 0.30 MB/s)      (throughput = 26335.60 nanoseconds per iteration) 
+scalar get, 54threads: 24223966 nanoseconds     (bandwidth = 0.45 MB/s)      (throughput = 17943.68 nanoseconds per iteration) 
+===================================================================
+scalar set, 55threads: 36305271 nanoseconds     (bandwidth = 0.30 MB/s)      (throughput = 26403.83 nanoseconds per iteration) 
+scalar get, 55threads: 26361864 nanoseconds     (bandwidth = 0.42 MB/s)      (throughput = 19172.26 nanoseconds per iteration) 
+===================================================================
+scalar set, 56threads: 36231076 nanoseconds     (bandwidth = 0.31 MB/s)      (throughput = 25879.34 nanoseconds per iteration) 
+scalar get, 56threads: 25167642 nanoseconds     (bandwidth = 0.45 MB/s)      (throughput = 17976.89 nanoseconds per iteration) 
+===================================================================
+scalar set, 57threads: 36618670 nanoseconds     (bandwidth = 0.31 MB/s)      (throughput = 25697.31 nanoseconds per iteration) 
+scalar get, 57threads: 26212777 nanoseconds     (bandwidth = 0.43 MB/s)      (throughput = 18394.93 nanoseconds per iteration) 
+===================================================================
+scalar set, 58threads: 37641994 nanoseconds     (bandwidth = 0.31 MB/s)      (throughput = 25960.00 nanoseconds per iteration) 
+scalar get, 58threads: 27736874 nanoseconds     (bandwidth = 0.42 MB/s)      (throughput = 19128.88 nanoseconds per iteration) 
+===================================================================
+scalar set, 59threads: 38433436 nanoseconds     (bandwidth = 0.31 MB/s)      (throughput = 26056.57 nanoseconds per iteration) 
+scalar get, 59threads: 27168838 nanoseconds     (bandwidth = 0.43 MB/s)      (throughput = 18419.55 nanoseconds per iteration) 
+===================================================================
+scalar set, 60threads: 40119192 nanoseconds     (bandwidth = 0.30 MB/s)      (throughput = 26746.13 nanoseconds per iteration) 
+scalar get, 60threads: 26648771 nanoseconds     (bandwidth = 0.45 MB/s)      (throughput = 17765.85 nanoseconds per iteration) 
+===================================================================
+scalar set, 61threads: 40107669 nanoseconds     (bandwidth = 0.30 MB/s)      (throughput = 26300.11 nanoseconds per iteration) 
+scalar get, 61threads: 27275992 nanoseconds     (bandwidth = 0.45 MB/s)      (throughput = 17885.90 nanoseconds per iteration) 
+===================================================================
+scalar set, 62threads: 41379521 nanoseconds     (bandwidth = 0.30 MB/s)      (throughput = 26696.47 nanoseconds per iteration) 
+scalar get, 62threads: 27047386 nanoseconds     (bandwidth = 0.46 MB/s)      (throughput = 17449.93 nanoseconds per iteration) 
+===================================================================
+scalar set, 63threads: 41216107 nanoseconds     (bandwidth = 0.31 MB/s)      (throughput = 26168.96 nanoseconds per iteration) 
+scalar get, 63threads: 28625041 nanoseconds     (bandwidth = 0.44 MB/s)      (throughput = 18174.63 nanoseconds per iteration) 
+===================================================================
+scalar set, 64threads: 43973339 nanoseconds     (bandwidth = 0.29 MB/s)      (throughput = 27483.34 nanoseconds per iteration) 
+scalar get, 64threads: 30242336 nanoseconds     (bandwidth = 0.42 MB/s)      (throughput = 18901.46 nanoseconds per iteration) 
 
 ```
