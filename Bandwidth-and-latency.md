@@ -16,7 +16,7 @@ results:
 
 * read latency (object size = 8 bytes): **17765 nanoseconds**
 
-So, **random-access **can not have both high bandwidth and low latency. User needs to balance it towards one of these points. With sequential access on the other hand, 50%+ of peak performances can be achieved. Something like 3-4GB/s bandwidth and 1 microsecond(or less) latency. Localized accesses make use of page cache. This random access example does not have localized accesses so page size is chosen as 1.
+So, **random-access-pattern** can not have both high bandwidth and low latency. User needs to balance it towards one of these points. With sequential access on the other hand, 50%+ of peak performances can be achieved. Something like 3-4GB/s bandwidth and 1 microsecond(or less) latency. Localized access makes use of page cache, but this random access example does not have localized accesses so the page size was chosen as 1.
 
 Due to development computer having only single channel ddr3 RAM at 1333MHz (which has only 10600MB/s bandwidth), construction of too large objects on stack decreases overall DMA bandwidth between graphics card memory and RAM. When objects are small enough to fit L1-L2 caches, their construction & destruction shouldn't harm the bandwidth of DMA transfers.
 
