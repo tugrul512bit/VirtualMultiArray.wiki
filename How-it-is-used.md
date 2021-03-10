@@ -6,7 +6,7 @@ GraphicsCardSupplyDepot depot;
 std::vector<ClDevice> gpus = depot.requestGpus();
 ```
 
-then it is used like this:
+then virtual array is constructed:
 
 ```cpp
 // usage on VRAM
@@ -19,6 +19,9 @@ const size_t pageSize=1024; // needs to be an exact divisor of n
 
 VirtualMultiArray<Particle> testArray(n,depot.requestGpus(),pageSize,maxActivePagesPerGpu);
 VirtualMultiArray<int> anotherTestArray(n,depot.requestGpus(),pageSize,maxActivePagesPerGpu);
+
+testArray.set(index, Particle(some_parameters)); // cached in active-page (with LRU eviction policy per page).
+auto particle = testArray.get(index); // gets particle at index
 ```
 
 If sample class (Particle) costs 44 bytes per instance, then 100M elements need 4.5GB. Virtual array distributes data evenly(or with custom ratio using last parameter(```memMult```) of VirtualMultiArray constructor) to all graphics cards. So some asymmetric system setups may see overflowing data on one of cards to OS(Ubuntu?) paging system due to over-allocating in VRAM. I tested this only on three 2GB cards in same system. 
