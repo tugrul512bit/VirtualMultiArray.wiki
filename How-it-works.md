@@ -4,4 +4,6 @@ There are (by default) 4(or ```memMult``` parameter) virtual gpus used for each 
 
 When elements are only few byte sized, then increasing number of virtual gpus (```memMult={50,100,100,...}```) give better performance than increase caching per virtual gpu. When elements are bigger, both random-access and sequential access gain better performance by bigger pages and caching. Worst case scenario is using small elements (like ```char```) and doing really random (std::mt19937) accesses. Best case is sequential access from multiple threads using an element type that has sizeof 4kB - 128kB.
 
+The "virtual gpu"s are "directly mapped" to virtual array and each one of them have least-recently-used(LRU) cache eviction policy. OpenCL supported graphics cards can support 10s (if not 100s) of OpenCL command queues per context and there can be multiple contexts per card. Each command queue is independently working. This benefits from usage of more threads than logical cores. FX8150 can work with 64 threads. While a page is not in RAM (not in cache), it fetches data from graphics card and yields thread execution for other threads to continue other tasks like some math or other i/o.
+
 ![Very simple, thin layer that uses no background thread (currently)](https://github.com/tugrul512bit/VirtualMultiArray/blob/main/benchmarkdiagram2.png)
