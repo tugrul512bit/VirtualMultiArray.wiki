@@ -214,4 +214,6 @@ overlapped n x 1000 = 104000000000 bytes
 
 Mapping achieved best performance due to the aligned raw-pointer. For systems with memory fragmentation, userPtr mapping should work better due to re-using user pointers.
 
+An overlapped mappedREadWriteAccess(userPtr) x n benchmark result of 3249ms means (n=)1M times 1000-element scan which means 1000000 x 104kB in 3249ms which means 32GB/s. So, the LRU cache works.
+
 Non-overlapped part does not test the LRU cache but PCIE bandwidth.  27.98ms per scan of whole array. 1M elements = 104MB data. 3.7GB/s pcie performance achieved.
