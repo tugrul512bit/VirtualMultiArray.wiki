@@ -93,3 +93,11 @@ for(int i=..)
    }
 }
 ```
+
+***
+
+* Choosing ```numActivePage``` parameter of ```VirtualMultiArray```'s constructor as ```1``` disables LRU eviction policy and every different page access causes a page fault (pcie data transmission) per virtual gpu.
+
+* Choosing ```numActivePage``` parameter of ```VirtualMultiArray```'s constructor between values ```2```-```12``` enabels vector&sort based LRU eviction policy. This works faster than map&list version.
+
+* Choosing ```numActivePage``` parameter of ```VirtualMultiArray```'s constructor greater than ```12``` enabels map&list based LRU eviction policy so that increased cache size per virtual gpu does not increase latency much.
