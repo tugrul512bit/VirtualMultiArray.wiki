@@ -1,4 +1,4 @@
-Generally, overlapping helps usage of page caching to increase bandwidth. Overlapping too much causes page-lock contention. Following program tests performance of all read methods:
+Generally, overlapping scalar/bulk reads/writes helps usage of (LRU) page caching to increase bandwidth. Overlapping too much causes page-lock contention. Following program tests performance of all read methods:
 
 ```cpp
 #include "GraphicsCardSupplyDepot.h"
