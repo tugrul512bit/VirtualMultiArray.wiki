@@ -4,7 +4,9 @@ Blur algorithm for benchmarking: https://www.geeksforgeeks.org/gaussian-filter-g
 
 # Scalar:
 
-Recursive Z-order pattern to use LRU-cache of the virtual array: https://stackoverflow.com/questions/19214368/given-a-2d-array-convert-to-z-order
+Recursive Z-order pattern (by scalar get/set methods of virtual array) to use LRU-cache of the virtual array: https://stackoverflow.com/questions/19214368/given-a-2d-array-convert-to-z-order
+
+Resolution: 1024x1024
 
 ```
 total virtual gpus:283
@@ -19,6 +21,8 @@ File saved
 # Tiled:
 
 Non-z-order tiled image processing where each thread works on a tile of 64x64 pixels to minimize average page-lock latency by bulk-read operations and still benefit from least-recently-used caching.
+
+Resolution: 2048x2048
 
 ```
 total virtual gpus:92
