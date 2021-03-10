@@ -23,7 +23,7 @@ int main(int argC, char** argV)
 {
 
 	std::cout << "preparing virtual array..." << std::endl;
-	size_t n = 100000;
+	size_t n = 1000000;
 	size_t p = 1000;
 	GraphicsCardSupplyDepot gpu;
 	VirtualMultiArray<Obj> arr(n, gpu.requestGpus(), p);
@@ -193,6 +193,7 @@ int main(int argC, char** argV)
 	return 0;
 }
 
+
 ```
 
 Output for development computer:
@@ -200,15 +201,17 @@ Output for development computer:
 ```
 preparing virtual array...
 initializing data...
-non-overlapped n = 10400000 bytes
-overlapped n x 1000 = 10400000000 bytes
-<overlapped> get() x n x 1000:    17540ms
-<overlapped> readOnlyGetN() x n:    2084ms
-<overlapped> mappedReadWriteAccess() x n:    1036ms
-<overlapped> mappedReadWriteAccess(userPtr) x n:    1062ms
-<overlapped, variable length> mappedReadWriteAccess() x n:    1689ms
-<overlapped, variable length> mappedReadWriteAccess(userPtr) x n:    1758ms
-<non-overlapped> mappedReadWriteAccess(userPtr):    0.95ms
+non-overlapped n = 104000000 bytes
+overlapped n x 1000 = 104000000000 bytes
+<overlapped> get() x n x 1000:    67713ms
+<overlapped> readOnlyGetN() x n:    8911ms
+<overlapped> mappedReadWriteAccess() x n:    3413ms
+<overlapped> mappedReadWriteAccess(userPtr) x n:    3249ms
+<overlapped, variable length> mappedReadWriteAccess() x n:    11696ms
+<overlapped, variable length> mappedReadWriteAccess(userPtr) x n:    11355ms
+<non-overlapped> mappedReadWriteAccess(userPtr):    27.98ms
 ```
 
 Mapping achieved best performance due to the aligned raw-pointer. For systems with memory fragmentation, userPtr mapping should work better due to re-using user pointers.
+
+Non-overlapped part does not test the LRU cache but PCIE bandwidth.  27.98ms per scan of whole array. 1M elements = 104MB data. 3.7GB/s pcie performance achieved.
