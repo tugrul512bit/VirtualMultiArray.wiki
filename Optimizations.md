@@ -1,12 +1,13 @@
 Since page uploads are going through pcie and pcie having a fixed minimum latency to work, it is better to do less pcie transfers for all virtual arrays. For example
 
+```
 class Particle
 {
 public:
    int buffer[1024];
 }
 
-```
+
 VirtualMultiArray<Particle> test1(...10 elements per page);
 VirtualMultiArray<int> test2(...10 elements per page);
 ```
