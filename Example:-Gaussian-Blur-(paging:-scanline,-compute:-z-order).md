@@ -1,23 +1,31 @@
-Mandelbrot set: https://medium.com/farouk-ounanes-home-on-the-internet/mandelbrot-set-in-c-from-scratch-c7ad6a1bf2d9
+Mandelbrot set for easy verification: https://medium.com/farouk-ounanes-home-on-the-internet/mandelbrot-set-in-c-from-scratch-c7ad6a1bf2d9
 
-Blur algorithm: https://www.geeksforgeeks.org/gaussian-filter-generation-c/
+Blur algorithm for benchmarking: https://www.geeksforgeeks.org/gaussian-filter-generation-c/
 
-Recursive Z-order pattern: https://stackoverflow.com/questions/19214368/given-a-2d-array-convert-to-z-order
+Recursive Z-order pattern to use LRU-cache of the virtual array: https://stackoverflow.com/questions/19214368/given-a-2d-array-convert-to-z-order
 
-Paging: every page contains 4 rows of pixels
-
-Computing: pixel indexing is in z-order
+```
+total virtual gpus:283
+RAM cache / Virtual Array ratio:0.518188
+Starting cpu-compute on gpu-array
+mandelbrot compute finished. starting gaussian blur.
+pixel stream for Gaussian Blur: 1423880581 nanoseconds     (bandwidth = 159.07 MB/s)      (throughput = 25.15 nanoseconds per iteration) 
+blur complete. writing to file.
+File saved
+```
 
 ```cpp
 #include "GraphicsCardSupplyDepot.h"
 #include "VirtualMultiArray.h"
 #include "CpuBenchmarker.h"
+#include "PcieBandwidthBenchmarker.h"
 
 // testing
 #include <iostream>
 #include <fstream>
 #include <complex>
 #include <omp.h>
+#include <algorithm>
 
 #ifndef M_PI
 #define M_PI (3.14159265359)
@@ -92,10 +100,17 @@ int main(int argC, char ** argV)
 	// n needs to be integer multiple of pageSize !!!!
 	const size_t n = width*height;
 	const size_t pageSize=128;
-	const int maxActivePagesPerGpu =15;
+	const int maxActivePagesPerGpu = 15;
 
-	VirtualMultiArray<Color> img(n,depot.requestGpus(),pageSize,maxActivePagesPerGpu,{55,55,55});
-	VirtualMultiArray<Color> img2(n,depot.requestGpus(),pageSize,maxActivePagesPerGpu,{55,55,55});
+	PcieBandwidthBenchmarker benchPci;
+	auto bw = benchPci.bestBandwidth(60);
+	int tot = 0;
+	for(auto & e: bw)
+		tot+=e;
+	std::cout<<"total virtual gpus:"<<tot<<std::endl;
+	std::cout<<"RAM cache / Virtual Array ratio:"<<tot*pageSize*maxActivePagesPerGpu / ((double)n)<<std::endl;
+	VirtualMultiArray<Color> img(n,depot.requestGpus(),pageSize,maxActivePagesPerGpu,bw);
+	VirtualMultiArray<Color> img2(n,depot.requestGpus(),pageSize,maxActivePagesPerGpu,bw);
 	std::cout<<"Starting cpu-compute on gpu-array"<<std::endl;
 
     #pragma omp parallel for num_threads(8) shared(img)
@@ -127,7 +142,7 @@ int main(int argC, char ** argV)
 	{
 		CpuBenchmarker bench(n*54*sizeof(Color),"pixel stream for Gaussian Blur",n*54);
 
-		#pragma omp parallel for num_threads(4)
+		#pragma omp parallel for num_threads(32) schedule(guided)
     	for(int i=0;i<n;i++)
 		{
 			auto center = img.get(zOrder[i]);
@@ -145,7 +160,7 @@ int main(int argC, char ** argV)
 			img2.set(zOrder[i],center);
 		}
 
-		#pragma omp parallel for num_threads(4)
+		#pragma omp parallel for num_threads(32) schedule(guided)
 		for(int i=0;i<n;i++)
 		{
 			auto center = img2.get(zOrder[i]);
