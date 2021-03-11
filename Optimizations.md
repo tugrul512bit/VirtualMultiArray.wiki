@@ -26,12 +26,13 @@ Test1 and test2 will move 40kB and 40bytes repectively for every page update. If
 
 ### Latency Optimizations
 * When virtual array is used as linear-streaming-only, it doesn't need caching. Setting parameter ```numActivePage=1``` disables caching so that each element can be accessed quicker. Default value is 50 so it is advised to allocate (```size```) a large enough virtual array to include all active pages (= active pages per virtual gpu x number of virtual gpus). Since virtual array is used for bigger-than-RAM data, actual virtual array size may be 3x,5x,100x, or any multiple of ```total active pages x elements per page```.
+* On Windows, Nvidia drivers can lower data access latency by enabling TCC mode.
 
 
 ***
 
 * Choosing ```numActivePage``` parameter of ```VirtualMultiArray```'s constructor as ```1``` disables LRU eviction policy and every different page access causes a page fault (pcie data transmission) per virtual gpu.
 
-* Choosing ```numActivePage``` parameter of ```VirtualMultiArray```'s constructor between values ```2```-```12``` enables vector&sort based LRU eviction policy. This works faster than map&list version.
+* Choosing ```numActivePage``` parameter of ```VirtualMultiArray```'s constructor between values ```2```-```12``` enables vector&insertion-sort based LRU eviction policy. This works faster than map&list version.
 
 * Choosing ```numActivePage``` parameter of ```VirtualMultiArray```'s constructor greater than ```12``` enables map&list based LRU eviction policy so that increased cache size per virtual gpu does not increase latency much.
