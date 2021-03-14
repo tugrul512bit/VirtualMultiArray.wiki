@@ -9,7 +9,6 @@ Active pages are updated with Least-Recently-Used eviction algorithm. This lets 
 (lack of lock contention lets it use full cache bandwidth)
 ![](https://i.snipboard.io/Wx6e8i.jpg)
 
-
 Benchmark code:
 ```cpp
 #include "GraphicsCardSupplyDepot.h"
