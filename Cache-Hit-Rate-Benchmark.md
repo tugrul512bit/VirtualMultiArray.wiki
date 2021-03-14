@@ -1,9 +1,14 @@
 Active pages are updated with Least-Recently-Used eviction algorithm. This lets all recently visited pages remain in cache and be as fast as RAM or L1,L2,L3 caches depending on size of LRU cache and the access pattern.
 
+### 64 threads:
+(page-lock contention starts increasing after all threads start accessing same pages frequently)
 ![](https://snipboard.io/4OploW.jpg)
 ![](https://snipboard.io/E5zGjR.jpg)
 
-The decrease after 100% hit ratio is caused by low-associativiy of cache. Every LRU cache in array is interleaved between pages. The less number of pages accessed repeatedly by multiple threads, the higher the page-lock contention. For single-thread, it uses full L1 cache bandwidth which is 500+MB/s when accessing only few pages repeatedly.
+### Single thread (commented ```#pragma omp parallel for num_threads(64)``` out):
+(lack of lock contention lets it use full cache bandwidth)
+![](https://i.snipboard.io/Wx6e8i.jpg)
+
 
 Benchmark code:
 ```cpp
