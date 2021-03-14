@@ -3,6 +3,8 @@ Active pages are updated with Least-Recently-Used eviction algorithm. This lets 
 ![](https://snipboard.io/4OploW.jpg)
 ![](https://snipboard.io/E5zGjR.jpg)
 
+The decrease after 100% hit ratio is caused by low-associativiy of cache. Every LRU cache in array is interleaved between pages. The less number of pages accessed repeatedly by multiple threads, the higher the page-lock contention. For single-thread, it uses full L1 cache bandwidth which is 500+MB/s when accessing only few pages repeatedly.
+
 Benchmark code:
 ```cpp
 #include "GraphicsCardSupplyDepot.h"
