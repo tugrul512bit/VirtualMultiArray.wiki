@@ -4,6 +4,11 @@ Active pages are updated with Least-Recently-Used eviction algorithm. This lets 
 
 ![](https://github.com/tugrul512bit/VirtualMultiArray/blob/main/benchmark_data/mN1rk8.png)
 
+- first speed-up over pcie bridge is seen when randomly-accessed data set size is same as virtual array's cache size
+- second speed-up starts from fully L3-sized random-accesses
+- L2 cache of CPU is 2MB per module so there is another speedup on x=2MB point
+- For this data-set only, before full L1 cache (384kB) efficiency is achieved, page-lock contention decreases bandwidth
+
 Source code for benchmark:
 ```cpp
 #include "GraphicsCardSupplyDepot.h"
