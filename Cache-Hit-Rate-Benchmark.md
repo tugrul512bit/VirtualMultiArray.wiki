@@ -1,15 +1,10 @@
 Active pages are updated with Least-Recently-Used eviction algorithm. This lets all recently visited pages remain in cache and be as fast as RAM or L1,L2,L3 caches depending on size of LRU cache and the access pattern.
 
 ### 64 threads:
-(page-lock contention starts increasing after all threads start accessing same pages frequently)
-![](https://snipboard.io/4OploW.jpg)
-![](https://snipboard.io/E5zGjR.jpg)
 
-### Single thread (commented ```#pragma omp parallel for num_threads(64)``` out):
-(lack of lock contention lets it use full cache bandwidth)
-![](https://i.snipboard.io/Wx6e8i.jpg)
+![](https://github.com/tugrul512bit/VirtualMultiArray/blob/main/benchmark_data/mN1rk8.png)
 
-Benchmark code:
+Source code for benchmark:
 ```cpp
 #include "GraphicsCardSupplyDepot.h"
 #include "VirtualMultiArray.h"
@@ -21,19 +16,36 @@ Benchmark code:
 #include <iostream>
 #include "omp.h"
 #include <fstream>
+#include <cstring>
 
 constexpr bool TEST_BANDWIDTH=true;
 constexpr bool TEST_LATENCY=false;
 constexpr bool testType = TEST_BANDWIDTH;
 
-constexpr int TEST_OBJ_SIZE = 65536;
+constexpr int TEST_OBJ_SIZE = 1024*60;
 
 class Object
 {
 public:
 	Object():id(-1){}
-	Object(int p):id(p){}
-	const int getId() const {return id;}
+	Object(int p):id(p){
+		constexpr int size = TEST_OBJ_SIZE-sizeof(int);
+		data[id%size]='A';
+	}
+	const int getId() const {
+		constexpr int size = TEST_OBJ_SIZE-sizeof(int);
+		if(data[id%size]=='A')
+			return id;
+		else
+			return -1;
+	}
+
+	Object(const Object& o)=default;
+	Object(Object && o)=default;
+	Object& operator = (Object && o)=default;
+	Object& operator = (const Object& o)=default;
+
+
 
 private:
 
@@ -41,14 +53,15 @@ private:
 	int id;
 };
 
-int main()
+int main(int argc, const char * argv[])
 {
-	std::vector<int> numLRU = PcieBandwidthBenchmarker().bestBandwidth(3);
+	const size_t numThr = 64;
+	std::vector<int> numLRU = {5,5,5}; // 5 OpenCL data channels + 5 LRU caches per physical GPU (development computer has gt1030 + k420 + k420)
 	int totalLRUs = 0;
 	for(const auto& e:numLRU)
 		totalLRUs += e;
-	const long long pageSize = 5;
-	const int pagesPerLRU = 5;
+	const long long pageSize = 1;
+	const int pagesPerLRU = 50;
 	int numElementsForAllLRUs = totalLRUs*pagesPerLRU * pageSize;
 	const long long n = numElementsForAllLRUs*100;
 	std::cout<<"total array size = "<<n*sizeof(Object)<<" bytes"<<std::endl;
@@ -58,6 +71,7 @@ int main()
 
 	// init
 	std::cout<<"init..."<<std::endl;
+
 	struct Graph2D
 	{
 		float x;
@@ -76,13 +90,13 @@ int main()
 
 
 	// benchmark
-	for(double size = n-1; size>=2; size*=0.99)
+	double limit = (numElementsForAllLRUs/100>=2)?(numElementsForAllLRUs/100):2;
+	for(double size = n-1; size>=limit; size*=0.95)
 	{
 
 		double hitRatio = (numElementsForAllLRUs / (double)size)*(100.0);
-		int numTestsPerThread = 25;
-		if(hitRatio>100.0)
-			numTestsPerThread*=100;
+		int numTestsPerThread = 8000/numThr;
+
 		std::string benchString;
 		if(hitRatio<100.001)
 		{
@@ -94,21 +108,23 @@ int main()
 		}
 
 		double seconds = 0;
+
 		{
-			CpuBenchmarker bench(64ull*numTestsPerThread * sizeof(Object),benchString);
+			CpuBenchmarker bench(numThr*numTestsPerThread * sizeof(Object),benchString);
 			bench.addTimeWriteTarget(&seconds);
-			#pragma omp parallel for num_threads(64)
-			for(int i=0;i<64;i++)
+
+			#pragma omp parallel for num_threads(numThr)
+			for(int i=0;i<numThr;i++)
 			{
+				double optimizationStopper = 0;
 				std::random_device rd;
 				std::mt19937 rng(rd());
 				std::uniform_real_distribution<float> rnd(0,size);
 				{
-
 					for(int k=0;k<numTestsPerThread;k++)
 					{
 						int rndIndex = rnd(rng);
-						Object obj = test.get(rndIndex);
+						const Object && obj = test.get(rndIndex);
 						if(obj.getId()!=rndIndex)
 						{
 							throw std::invalid_argument("Error: index != data");
@@ -118,10 +134,10 @@ int main()
 			}
 		}
 		// MB/s per hit ratio
-		log1.push_back(Graph2D(hitRatio,(64ull*numTestsPerThread * sizeof(Object)/seconds)/1000000.0));
+		log1.push_back(Graph2D(hitRatio,(numThr*numTestsPerThread * sizeof(Object)/seconds)/1000000.0));
 
 		// MB/s per data set size
-		log2.push_back(Graph2D(size,(64ull*numTestsPerThread * sizeof(Object)/seconds)/1000000.0));
+		log2.push_back(Graph2D(size,(numThr*numTestsPerThread * sizeof(Object)/seconds)/1000000.0));
 	}
 
 	std::ofstream logFile("logfileHitRatioVsBandwidth.txt", std::ios_base::app | std::ios_base::out);
@@ -146,5 +162,4 @@ int main()
 	}
 	return 0;
 }
-
 ```
