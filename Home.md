@@ -8,7 +8,11 @@ Anyway, on a system with just 4GB RAM (with half of it taken by developer tools,
 GraphicsCardSupplyDepot depot;
 
 const size_t n = 500000000; // integer multiple of pageSize
+
+// synonym to cache line size (but of VirtualMultiArray, not L1)
 const size_t pageSize=100000; // don't make this too big (if object size(like double here) is big too)
+
+// synonym to number of cache lines per channel
 const int maxActivePagesPerGpu = 1; // caching per virtual gpu
 
 // 50 opencl command queues per graphics card, interleaved on different page accesses
@@ -24,7 +28,7 @@ for(size_t i=0;i<n;i++)
 }
 ```
 
-it just works (for both Windows and Linux) much faster than HDD but limited by only total vram size of system. ```{50,50,50}``` integer vector elements can be tuned for data distribution ratio of graphics cards like ```{0,10,100}```, ```{1,2,1}``` etc which also equally affects bandwidth usage on cards. 1 means only 1 OpencL command queue for that card(similar to cuda-stream). { M > 1, N > 1, ..} means all cards have multiple command queues that overlap data transfers of both directions. Increasing this number makes better load balancing between elements by increasing possibility of two accessed elements going through different channels. 
+it just works (for both Windows and Linux) much faster than HDD but limited by only total vram size of system. ```{50,50,50}``` integer vector elements can be tuned for data distribution ratio of graphics cards like ```{0,10,100}```, ```{1,2,1}``` etc which also equally affects bandwidth usage on cards. 1 means only 1 OpencL command queue for that card(similar to cuda-stream). { M > 1, N > 1, ..} means all cards have multiple command queues that overlap data transfers of both directions. Increasing this number makes better load balancing between elements by increasing possibility of two accessed elements going through different channels. Also, every channel contains a LRU cache that has "maxActivePagesPerGpu" number of cache lines. Size of each cache line is "pageSize" (in elements, not bytes).
 
 some VRAM + some cpu cycles = increased SSD lifespan for repeated temporary work
 
