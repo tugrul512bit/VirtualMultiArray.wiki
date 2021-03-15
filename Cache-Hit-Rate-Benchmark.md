@@ -70,8 +70,8 @@ int main(int argc, const char * argv[])
 	int totalLRUs = 0;
 	for(const auto& e:numLRU)
 		totalLRUs += e;
-	const long long pageSize = 1;
-	const int pagesPerLRU = 50;
+	const long long pageSize = 1; // cache line size (elements)
+	const int pagesPerLRU = 50; // cache lines
 	int numElementsForAllLRUs = totalLRUs*pagesPerLRU * pageSize;
 	const long long n = numElementsForAllLRUs*100;
 	std::cout<<"total array size = "<<n*sizeof(Object)<<" bytes"<<std::endl;
@@ -236,12 +236,12 @@ private:
 int main(int argc, const char * argv[])
 {
 	const size_t numThr = 64;
-	std::vector<int> numLRU = {10,10,10}; // 5 OpenCL data channels + 5 LRU caches per physical GPU (development computer has gt1030 + k420 + k420)
+	std::vector<int> numLRU = {10,10,10}; // 10 OpenCL data channels + 10 LRU caches per physical GPU (development computer has gt1030 + k420 + k420)
 	int totalLRUs = 0;
 	for(const auto& e:numLRU)
 		totalLRUs += e;
-	const long long pageSize = 40;
-	const int pagesPerLRU = 500;
+	const long long pageSize = 40; // cache line size (elements)
+	const int pagesPerLRU = 500; // cache lines
 	int numElementsForAllLRUs = totalLRUs*pagesPerLRU * pageSize;
 	const long long n = numElementsForAllLRUs*100;
 	std::cout<<"total array size = "<<n*sizeof(Object)<<" bytes"<<std::endl;
@@ -406,12 +406,12 @@ private:
 int main(int argc, const char * argv[])
 {
 	const size_t numThr = 16;
-	std::vector<int> numLRU = {4,6,6}; // 2-3 OpenCL data channels + 2-3 LRU caches per physical GPU (development computer has gt1030 + k420 + k420)
+	std::vector<int> numLRU = {4,6,6}; // 4-6 OpenCL data channels and 4-6 LRU caches per physical GPU (development computer has gt1030 + k420 + k420)
 	int totalLRUs = 0;
 	for(const auto& e:numLRU)
 		totalLRUs += e;
-	const long long pageSize = 2500;
-	const int pagesPerLRU = 15;
+	const long long pageSize = 2500; // cache line size (elements)
+	const int pagesPerLRU = 15; // cache lines
 	int numElementsForAllLRUs = totalLRUs*pagesPerLRU * pageSize;
 	const long long n = numElementsForAllLRUs*100;
 	std::cout<<"total array size = "<<n*sizeof(Object)<<" bytes"<<std::endl;
