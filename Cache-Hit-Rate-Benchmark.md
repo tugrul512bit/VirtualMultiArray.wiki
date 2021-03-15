@@ -176,11 +176,12 @@ int main(int argc, const char * argv[])
 ```
 
 ----------------
+When doing only scalar-accesses for small objects (less than 4kB), the LRU overhead and page locking make object copying performance less efficient.
 
-### 64 Threads, 64-Byte Object Size
+### 64 Threads, 64-Byte Object Size, Scalar Random Access
 ![](https://github.com/tugrul512bit/VirtualMultiArray/blob/main/benchmark_data/SmagBe.png)
 
-### Single Thread, 64-Byte Object Size
+### Single Thread, 64-Byte Object Size, Scalar Random Access
 ![](https://github.com/tugrul512bit/VirtualMultiArray/blob/main/benchmark_data/1YdCAI.png)
 
 ### Source Code:
