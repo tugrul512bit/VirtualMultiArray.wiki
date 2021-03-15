@@ -147,7 +147,7 @@ int main(int argc, const char * argv[])
 		log1.push_back(Graph2D(hitRatio,(numThr*numTestsPerThread * sizeof(Object)/seconds)/1000000.0));
 
 		// MB/s per data set size
-		log2.push_back(Graph2D(size,(numThr*numTestsPerThread * sizeof(Object)/seconds)/1000000.0));
+		log2.push_back(Graph2D(size*sizeof(Object)/1000000.0,(numThr*numTestsPerThread * sizeof(Object)/seconds)/1000000.0));
 	}
 
 	std::ofstream logFile("logfileHitRatioVsBandwidth.txt", std::ios_base::app | std::ios_base::out);
@@ -172,4 +172,5 @@ int main(int argc, const char * argv[])
 	}
 	return 0;
 }
+
 ```
