@@ -9,7 +9,12 @@ Active pages are updated with Least-Recently-Used eviction algorithm. This lets 
 - L2 cache of CPU is 2MB per module so there is another speedup on x=2MB point
 - For this data-set only, before full L1 cache (384kB) efficiency is achieved, page-lock contention decreases bandwidth
 
-Source code for benchmark:
+### Single thread:
+![](https://github.com/tugrul512bit/VirtualMultiArray/blob/main/benchmark_data/xECUA9.png)
+- without page-locking contention, performance only increases with decreased data set size or increased LRU cache size
+- This can be also visible on multiple CPU threads accessing different virtual arrays
+
+### Source code for benchmark:
 ```cpp
 #include "GraphicsCardSupplyDepot.h"
 #include "VirtualMultiArray.h"
