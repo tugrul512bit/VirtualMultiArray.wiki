@@ -1,4 +1,4 @@
-Active pages are updated with Least-Recently-Used eviction algorithm. This lets all recently visited pages remain in cache and be as fast as RAM or L1,L2,L3 caches depending on size of LRU cache and the access pattern.
+Active pages are updated with Least-Recently-Used eviction algorithm. This lets all recently visited pages remain in cache and be as fast as RAM or L1,L2,L3 caches depending on size of LRU cache and the access pattern. All benchmarks were run on FX8150 3.6GHz + 3 low end graphics cards with pcie v2.0 4x-8x-4x setup + 4GB DDR3 RAM (single channel, 1333MHz)
 
 ### 64 Threads, 60kB Object Size, Random-Access:
 
