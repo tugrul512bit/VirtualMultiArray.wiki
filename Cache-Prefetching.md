@@ -25,28 +25,29 @@ Prefetching efficiency depends on:
 Benchmark timings from an arbitrary no-compute example:
 
 ```
-simple write: 589735907 nanoseconds     (bandwidth = 671.49 MB/s)      (throughput = 393.16 nanoseconds per iteration) 
-simple write: 759817996 nanoseconds     (bandwidth = 521.18 MB/s)      (throughput = 506.55 nanoseconds per iteration) 
-simple write: 762645884 nanoseconds     (bandwidth = 519.24 MB/s)      (throughput = 508.43 nanoseconds per iteration) 
-simple write: 761231767 nanoseconds     (bandwidth = 520.21 MB/s)      (throughput = 507.49 nanoseconds per iteration) 
-simple write: 760679226 nanoseconds     (bandwidth = 520.59 MB/s)      (throughput = 507.12 nanoseconds per iteration) 
-prefetch write: 479190183 nanoseconds     (bandwidth = 826.39 MB/s)      (throughput = 319.46 nanoseconds per iteration) 
-prefetch write: 477348518 nanoseconds     (bandwidth = 829.58 MB/s)      (throughput = 318.23 nanoseconds per iteration) 
-prefetch write: 476916204 nanoseconds     (bandwidth = 830.33 MB/s)      (throughput = 317.94 nanoseconds per iteration) 
-prefetch write: 477104499 nanoseconds     (bandwidth = 830.01 MB/s)      (throughput = 318.07 nanoseconds per iteration) 
-prefetch write: 476079865 nanoseconds     (bandwidth = 831.79 MB/s)      (throughput = 317.39 nanoseconds per iteration) 
-simple read: 450068799 nanoseconds     (bandwidth = 879.87 MB/s)      (throughput = 300.05 nanoseconds per iteration) 
-simple read: 360594634 nanoseconds     (bandwidth = 1098.19 MB/s)      (throughput = 240.40 nanoseconds per iteration) 
-simple read: 360009298 nanoseconds     (bandwidth = 1099.97 MB/s)      (throughput = 240.01 nanoseconds per iteration) 
-simple read: 360932279 nanoseconds     (bandwidth = 1097.16 MB/s)      (throughput = 240.62 nanoseconds per iteration) 
-simple read: 360074952 nanoseconds     (bandwidth = 1099.77 MB/s)      (throughput = 240.05 nanoseconds per iteration) 
-prefetch read: 230803171 nanoseconds     (bandwidth = 1715.75 MB/s)      (throughput = 153.87 nanoseconds per iteration) 
-prefetch read: 229898585 nanoseconds     (bandwidth = 1722.50 MB/s)      (throughput = 153.27 nanoseconds per iteration) 
-prefetch read: 231080183 nanoseconds     (bandwidth = 1713.69 MB/s)      (throughput = 154.05 nanoseconds per iteration) 
-prefetch read: 229643488 nanoseconds     (bandwidth = 1724.41 MB/s)      (throughput = 153.10 nanoseconds per iteration) 
-prefetch read: 228486597 nanoseconds     (bandwidth = 1733.14 MB/s)      (throughput = 152.32 nanoseconds per iteration) 
+simple write: 7583454002 nanoseconds     (bandwidth = 522.19 MB/s)      (throughput = 505.56 nanoseconds per iteration) 
+simple write: 7703129767 nanoseconds     (bandwidth = 514.08 MB/s)      (throughput = 513.54 nanoseconds per iteration) 
+simple write: 7704452143 nanoseconds     (bandwidth = 513.99 MB/s)      (throughput = 513.63 nanoseconds per iteration) 
+simple write: 7700202845 nanoseconds     (bandwidth = 514.27 MB/s)      (throughput = 513.35 nanoseconds per iteration) 
+simple write: 7701270510 nanoseconds     (bandwidth = 514.20 MB/s)      (throughput = 513.42 nanoseconds per iteration) 
+prefetch write: 4735132852 nanoseconds     (bandwidth = 836.30 MB/s)      (throughput = 315.68 nanoseconds per iteration) 
+prefetch write: 4723029476 nanoseconds     (bandwidth = 838.44 MB/s)      (throughput = 314.87 nanoseconds per iteration) 
+prefetch write: 4728696222 nanoseconds     (bandwidth = 837.44 MB/s)      (throughput = 315.25 nanoseconds per iteration) 
+prefetch write: 4725454628 nanoseconds     (bandwidth = 838.01 MB/s)      (throughput = 315.03 nanoseconds per iteration) 
+prefetch write: 4741174428 nanoseconds     (bandwidth = 835.24 MB/s)      (throughput = 316.08 nanoseconds per iteration) 
+simple read: 3767858716 nanoseconds     (bandwidth = 1050.99 MB/s)      (throughput = 251.19 nanoseconds per iteration) 
+simple read: 3636024989 nanoseconds     (bandwidth = 1089.10 MB/s)      (throughput = 242.40 nanoseconds per iteration) 
+simple read: 3637292732 nanoseconds     (bandwidth = 1088.72 MB/s)      (throughput = 242.49 nanoseconds per iteration) 
+simple read: 3635396139 nanoseconds     (bandwidth = 1089.29 MB/s)      (throughput = 242.36 nanoseconds per iteration) 
+simple read: 3627524875 nanoseconds     (bandwidth = 1091.65 MB/s)      (throughput = 241.83 nanoseconds per iteration) 
+prefetch read: 2258548128 nanoseconds     (bandwidth = 1753.34 MB/s)      (throughput = 150.57 nanoseconds per iteration) 
+prefetch read: 2266880289 nanoseconds     (bandwidth = 1746.89 MB/s)      (throughput = 151.13 nanoseconds per iteration) 
+prefetch read: 2267620311 nanoseconds     (bandwidth = 1746.32 MB/s)      (throughput = 151.17 nanoseconds per iteration) 
+prefetch read: 2269081075 nanoseconds     (bandwidth = 1745.20 MB/s)      (throughput = 151.27 nanoseconds per iteration) 
+prefetch read: 2268357389 nanoseconds     (bandwidth = 1745.76 MB/s)      (throughput = 151.22 nanoseconds per iteration) 
 
 ```
+For object size of 264 bytes, 150 nanoseconds is equivalent to 1750MB/s but some of this latency is made of mutex lock, LRU computation and object copying/construction/destruction. Actual bandwidth is much higher and a faster cpu (than 2.1GHz FX8150) can decrease this latency greatly.
 
 Source code:
 
@@ -72,7 +73,7 @@ int main()
 	const int maxActivePagesPerGpu = 5;
 
 	VirtualMultiArray<Object> arr(n,depot.requestGpus(),pageSize,maxActivePagesPerGpu);
-	const int testSize = n/10;
+	const int testSize = n;
 	for(int j=0;j<5;j++)
 	{
 		CpuBenchmarker bench(testSize*sizeof(Object),"simple write",testSize);
