@@ -119,7 +119,7 @@ int main()
 		for(size_t i=0;i<testSize;i++)
 		{
 			arr[i]=Object(rnd(rng));
-			if((i%pageSize)==0)
+			if((i%pageSize)==0 && (i+pageSize<n))
 				arr.prefetch(i+pageSize);
 
 		}
@@ -140,7 +140,7 @@ int main()
 		for(size_t i=0;i<testSize;i++)
 		{
 			Object o = arr[i];
-			if((i%pageSize)==0)
+			if((i%pageSize)==0  && (i+pageSize<n))
 				arr.prefetch(i+pageSize);
 
 		}
@@ -148,5 +148,6 @@ int main()
 	std::cout<<arr.get(0).data[0]<<std::endl;
 	return 0;
 }
+
 
 ```
