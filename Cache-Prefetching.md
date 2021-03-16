@@ -1,4 +1,4 @@
-For a single-thread application, prefetching helps overlapping I/O of next page to be accessed. Calling prefetch method only for one element is enough to fully load the page that holds the element at index. Example usage:
+For a single-thread application, prefetching helps overlapping I/O of next page to be accessed. Calling prefetch method only for one element is enough to fully load the page that holds the element at index. Just like get/set/bulk operations, prefetch method is thread-safe too. Any number of prefetch calls can be made as long as number of cache lines (active pages) is enough to serve all asnchronous page loads. Example usage:
 
 ```cpp
 VirtualMultiArray<Object> arr(...,pageSize,...);
