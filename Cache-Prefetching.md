@@ -24,7 +24,9 @@ Prefetching efficiency depends on:
 
 Benchmark timings from an arbitrary no-compute example:
 
+
 ```
+-------------------------------------------FX8150 2.1GHz---------------------------------------------------------------
 simple write: 7583454002 nanoseconds     (bandwidth = 522.19 MB/s)      (throughput = 505.56 nanoseconds per iteration) 
 simple write: 7703129767 nanoseconds     (bandwidth = 514.08 MB/s)      (throughput = 513.54 nanoseconds per iteration) 
 simple write: 7704452143 nanoseconds     (bandwidth = 513.99 MB/s)      (throughput = 513.63 nanoseconds per iteration) 
@@ -46,8 +48,29 @@ prefetch read: 2267620311 nanoseconds     (bandwidth = 1746.32 MB/s)      (throu
 prefetch read: 2269081075 nanoseconds     (bandwidth = 1745.20 MB/s)      (throughput = 151.27 nanoseconds per iteration) 
 prefetch read: 2268357389 nanoseconds     (bandwidth = 1745.76 MB/s)      (throughput = 151.22 nanoseconds per iteration) 
 
+-------------------------------------------FX8150 3.6GHz---------------------------------------------------------------
+simple write: 6284796895 nanoseconds     (bandwidth = 630.09 MB/s)      (throughput = 418.99 nanoseconds per iteration) 
+simple write: 6452773880 nanoseconds     (bandwidth = 613.69 MB/s)      (throughput = 430.18 nanoseconds per iteration) 
+simple write: 6452111324 nanoseconds     (bandwidth = 613.75 MB/s)      (throughput = 430.14 nanoseconds per iteration) 
+simple write: 6459163342 nanoseconds     (bandwidth = 613.08 MB/s)      (throughput = 430.61 nanoseconds per iteration) 
+simple write: 6452326896 nanoseconds     (bandwidth = 613.73 MB/s)      (throughput = 430.16 nanoseconds per iteration) 
+prefetch write: 4470454530 nanoseconds     (bandwidth = 885.82 MB/s)      (throughput = 298.03 nanoseconds per iteration) 
+prefetch write: 4469158477 nanoseconds     (bandwidth = 886.07 MB/s)      (throughput = 297.94 nanoseconds per iteration) 
+prefetch write: 4477282203 nanoseconds     (bandwidth = 884.47 MB/s)      (throughput = 298.49 nanoseconds per iteration) 
+prefetch write: 4494766503 nanoseconds     (bandwidth = 881.02 MB/s)      (throughput = 299.65 nanoseconds per iteration) 
+prefetch write: 4471666851 nanoseconds     (bandwidth = 885.58 MB/s)      (throughput = 298.11 nanoseconds per iteration) 
+simple read: 3072195790 nanoseconds     (bandwidth = 1288.98 MB/s)      (throughput = 204.81 nanoseconds per iteration) 
+simple read: 2979333197 nanoseconds     (bandwidth = 1329.16 MB/s)      (throughput = 198.62 nanoseconds per iteration) 
+simple read: 2979167113 nanoseconds     (bandwidth = 1329.23 MB/s)      (throughput = 198.61 nanoseconds per iteration) 
+simple read: 2980474802 nanoseconds     (bandwidth = 1328.65 MB/s)      (throughput = 198.70 nanoseconds per iteration) 
+simple read: 2982577528 nanoseconds     (bandwidth = 1327.71 MB/s)      (throughput = 198.84 nanoseconds per iteration) 
+prefetch read: 2135030398 nanoseconds     (bandwidth = 1854.77 MB/s)      (throughput = 142.34 nanoseconds per iteration) 
+prefetch read: 2133755388 nanoseconds     (bandwidth = 1855.88 MB/s)      (throughput = 142.25 nanoseconds per iteration) 
+prefetch read: 2132800590 nanoseconds     (bandwidth = 1856.71 MB/s)      (throughput = 142.19 nanoseconds per iteration) 
+prefetch read: 2134220811 nanoseconds     (bandwidth = 1855.48 MB/s)      (throughput = 142.28 nanoseconds per iteration) 
+prefetch read: 2137878750 nanoseconds     (bandwidth = 1852.30 MB/s)      (throughput = 142.53 nanoseconds per iteration) 
 ```
-For object size of 264 bytes, 150 nanoseconds is equivalent to 1750MB/s but some of this latency is made of mutex lock, LRU computation and object copying/construction/destruction. Actual bandwidth is much higher and a faster cpu (than 2.1GHz FX8150) can decrease this latency greatly.
+For object size of 264 bytes, 150 nanoseconds is equivalent to 1750MB/s but some of this latency is made of mutex lock, LRU computation and object copying/construction/destruction.
 
 Source code:
 
