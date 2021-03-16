@@ -21,6 +21,7 @@ Prefetching efficiency depends on:
 * if prefetch operation is complete before the processing loop arrives at that page
 * * then: loop continues iterations without pcie latency
 * * else: prefetching adds an extra latency of a mutex lock and LRU iteration
+* if prefetch performance isn't good enough, prefetch distance should be increased. Prefetching an element from 2(or more) pages away gives more time to prefetcher to complete its task but requires 1(or more) extra cache lines (active pages) to hold those pages between. 
 
 Benchmark timings from an arbitrary no-compute example:
 
