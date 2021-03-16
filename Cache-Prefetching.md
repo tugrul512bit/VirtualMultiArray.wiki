@@ -12,8 +12,13 @@ for(size_t i=0;i<testSize;i++)
 }
 
 ```
+Prefetching efficiency depends on:
 
-Benchmark:
+* latency from creating a temporary thread for the synchronous operation
+* latency from pcie for loading a page (+storing if previous accesses have edited elements)
+* time required for computing all elements until next page
+
+Benchmark timings from an arbitrary no-compute example:
 
 ```
 simple write: 589735907 nanoseconds     (bandwidth = 671.49 MB/s)      (throughput = 393.16 nanoseconds per iteration) 
