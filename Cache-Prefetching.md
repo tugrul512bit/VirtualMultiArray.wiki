@@ -12,7 +12,7 @@ for(size_t i=0;i<testSize;i++)
 }
 
 ```
-Once prefetching is complete, next group of elements can be accessed without pcie latency. Prefetching efficiency depends on:
+Prefetching efficiency depends on:
 
 * latency from creating a temporary thread for the synchronous operation
 * latency from pcie for loading a page (+storing if previous accesses have edited elements)
