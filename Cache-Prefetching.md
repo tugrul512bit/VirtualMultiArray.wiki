@@ -153,9 +153,10 @@ int main()
 
 ```
 
-When code was changed to do pageSize*2 distance prefetching, benchmark timings improved:
+When code was changed to do pageSize*2 distanced prefetching, benchmark timings improved:
 
 ```
+-------------------------------------------FX8150 2.1GHz---------------------------------------------------------------
 simple write: 7551323921 nanoseconds     (bandwidth = 524.41 MB/s)      (throughput = 503.42 nanoseconds per iteration) 
 simple write: 7729150354 nanoseconds     (bandwidth = 512.35 MB/s)      (throughput = 515.28 nanoseconds per iteration) 
 simple write: 7712499559 nanoseconds     (bandwidth = 513.45 MB/s)      (throughput = 514.17 nanoseconds per iteration) 
@@ -176,5 +177,4 @@ prefetch read: 2069692477 nanoseconds     (bandwidth = 1913.33 MB/s)      (throu
 prefetch read: 2069163916 nanoseconds     (bandwidth = 1913.82 MB/s)      (throughput = 137.94 nanoseconds per iteration) 
 prefetch read: 2066427908 nanoseconds     (bandwidth = 1916.35 MB/s)      (throughput = 137.76 nanoseconds per iteration) 
 prefetch read: 2067992618 nanoseconds     (bandwidth = 1914.90 MB/s)      (throughput = 137.87 nanoseconds per iteration) 
-
 ```
