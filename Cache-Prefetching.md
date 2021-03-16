@@ -14,7 +14,6 @@ for(size_t i=0;i<testSize;i++)
 ```
 Prefetching efficiency depends on:
 
-* latency from creating a temporary thread for the synchronous operation
 * latency from pcie for loading a page (+storing if previous accesses have edited elements)
 * time required for computing all elements until next page
 * if prefetch operation is complete before the processing loop arrives at that page
