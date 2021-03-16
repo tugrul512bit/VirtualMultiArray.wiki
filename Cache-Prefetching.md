@@ -12,11 +12,14 @@ for(size_t i=0;i<testSize;i++)
 }
 
 ```
-Prefetching efficiency depends on:
+Once prefetching is complete, next group of elements can be accessed without pcie latency. Prefetching efficiency depends on:
 
 * latency from creating a temporary thread for the synchronous operation
 * latency from pcie for loading a page (+storing if previous accesses have edited elements)
 * time required for computing all elements until next page
+* if prefetch operation is complete before the processing loop arrives at that page
+* * then: loop continues iterations without pcie latency
+* * else: prefetching adds an extra latency of a mutex lock and LRU iteration
 
 Benchmark timings from an arbitrary no-compute example:
 
