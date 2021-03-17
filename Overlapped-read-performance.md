@@ -26,7 +26,7 @@ int main(int argC, char** argV)
 	size_t n = 1000000;
 	size_t p = 1000;
 	GraphicsCardSupplyDepot gpu;
-	VirtualMultiArray<Obj> arr(n, gpu.requestGpus(), p);
+	VirtualMultiArray<Obj> arr(n, gpu.requestGpus(), p,50,{4,4,4,4,4,4},VirtualMultiArray<Obj>::MemMult::UseDefault,true,true);
 
 	std::cout << "initializing data..." << std::endl;
 #pragma omp parallel for
@@ -52,6 +52,8 @@ int main(int argC, char** argV)
 		}
 		std::chrono::milliseconds t2 = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch());
 		std::cout << t2.count() - t1.count() << "ms" << std::endl;
+		std::cout<<"Cache hit ratio="<<arr.getTotalCacheHitRatio()<<std::endl;
+		arr.resetTotalCacheHitRatio();
 	}
 
 	{
@@ -71,6 +73,8 @@ int main(int argC, char** argV)
 		}
 		std::chrono::milliseconds t2 = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch());
 		std::cout << t2.count() - t1.count() << "ms" << std::endl;
+		std::cout<<"Cache hit ratio="<<arr.getTotalCacheHitRatio()<<std::endl;
+		arr.resetTotalCacheHitRatio();
 	}
 
 	{
@@ -92,6 +96,8 @@ int main(int argC, char** argV)
 		}
 		std::chrono::milliseconds t2 = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch());
 		std::cout << t2.count() - t1.count() << "ms" << std::endl;
+		std::cout<<"Cache hit ratio="<<arr.getTotalCacheHitRatio()<<std::endl;
+		arr.resetTotalCacheHitRatio();
 	}
 
 
@@ -117,6 +123,8 @@ int main(int argC, char** argV)
 		}
 		std::chrono::milliseconds t2 = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch());
 		std::cout << t2.count() - t1.count() << "ms" << std::endl;
+		std::cout<<"Cache hit ratio="<<arr.getTotalCacheHitRatio()<<std::endl;
+		arr.resetTotalCacheHitRatio();
 	}
 
 
@@ -139,6 +147,8 @@ int main(int argC, char** argV)
 		}
 		std::chrono::milliseconds t2 = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch());
 		std::cout << t2.count() - t1.count() << "ms" << std::endl;
+		std::cout<<"Cache hit ratio="<<arr.getTotalCacheHitRatio()<<std::endl;
+		arr.resetTotalCacheHitRatio();
 	}
 
 	{
@@ -162,6 +172,8 @@ int main(int argC, char** argV)
 		}
 		std::chrono::milliseconds t2 = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch());
 		std::cout << t2.count() - t1.count() << "ms" << std::endl;
+		std::cout<<"Cache hit ratio="<<arr.getTotalCacheHitRatio()<<std::endl;
+		arr.resetTotalCacheHitRatio();
 	}
 
 	{
@@ -188,32 +200,39 @@ int main(int argC, char** argV)
 		}
 		std::chrono::milliseconds t2 = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch());
 		std::cout << (t2.count() - t1.count()) / 100.0 << "ms" << std::endl;
+		std::cout<<"Cache hit ratio="<<arr.getTotalCacheHitRatio()<<std::endl;
 	}
 
 	return 0;
 }
 
-
 ```
 
-Output for development computer:
+Output for fx8150(2.1GHz) CPU:
 
 ```
 preparing virtual array...
 initializing data...
 non-overlapped n = 104000000 bytes
 overlapped n x 1000 = 104000000000 bytes
-<overlapped> get() x n x 1000:    67713ms
-<overlapped> readOnlyGetN() x n:    8911ms
-<overlapped> mappedReadWriteAccess() x n:    3413ms
-<overlapped> mappedReadWriteAccess(userPtr) x n:    3249ms
-<overlapped, variable length> mappedReadWriteAccess() x n:    11696ms
-<overlapped, variable length> mappedReadWriteAccess(userPtr) x n:    11355ms
-<non-overlapped> mappedReadWriteAccess(userPtr):    27.98ms
+<overlapped> get() x n x 1000:    63346ms
+Cache hit ratio=0.999998
+<overlapped> readOnlyGetN() x n:    13649ms
+Cache hit ratio=0.999499
+<overlapped> mappedReadWriteAccess() x n:    5481ms
+Cache hit ratio=0.999499
+<overlapped> mappedReadWriteAccess(userPtr) x n:    5105ms
+Cache hit ratio=0.999499
+<overlapped, variable length> mappedReadWriteAccess() x n:    14725ms
+Cache hit ratio=0.999599
+<overlapped, variable length> mappedReadWriteAccess(userPtr) x n:    9507ms
+Cache hit ratio=0.999599
+<non-overlapped> mappedReadWriteAccess(userPtr):    31.74ms
+Cache hit ratio=0.000100163
 ```
 
-Mapping achieved best performance due to the aligned raw-pointer. For systems with memory fragmentation, userPtr mapping should work better due to re-using user pointers.
+Mapping achieved best performance due to the aligned raw-pointer. For systems with memory fragmentation, userPtr mapping should work better due to re-using user-pointers.
 
-An overlapped mappedREadWriteAccess(userPtr) x n benchmark result of 3249ms means (n=)1M times 1000-element scan and equals to 32GB/s. So, the LRU cache works.
+An overlapped mappedREadWriteAccess(userPtr) x n benchmark result of 3249ms (when CPU is at 3.6GHz) means (n=)1M times 1000-element scan and equals to 32GB/s.
 
-Non-overlapped part does not test the LRU cache but PCIE bandwidth.  27.98ms per scan of whole array. 1M elements = 104MB data. 3.7GB/s pcie performance achieved.
+Non-overlapped part does not test the LRU cache but PCIE bandwidth.
