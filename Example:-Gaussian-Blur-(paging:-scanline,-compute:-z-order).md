@@ -7,7 +7,6 @@ Blur algorithm for benchmarking: https://www.geeksforgeeks.org/gaussian-filter-g
 Recursive Z-order pattern (by scalar get/set methods of virtual array) to use LRU-cache of the virtual array: https://stackoverflow.com/questions/19214368/given-a-2d-array-convert-to-z-order
 
 Resolution: 1024x1024
-
 ```
 total virtual gpus:283
 RAM cache / Virtual Array ratio:0.518188
@@ -23,16 +22,15 @@ File saved
 Non-z-order tiled image processing where each thread works on a tile of 64x64 pixels to minimize average page-lock latency by bulk-read operations and still benefit from least-recently-used caching.
 
 Resolution: 2048x2048
-
 ```
-total virtual gpus:92
-RAM cache / Virtual Array ratio:0.168457
+total virtual gpus:61
+RAM cache / Virtual Array ratio:0.208496
 Starting cpu-compute on gpu-array
 mandelbrot compute finished. starting gaussian blur.
-pixel stream for Gaussian Blur: 1372593227 nanoseconds     (bandwidth = 660.04 MB/s)      (throughput = 6.06 nanoseconds per iteration) 
+pixel stream for Gaussian Blur: 807628179 nanoseconds     (bandwidth = 1121.77 MB/s)      (throughput = 3.57 nanoseconds per iteration) 
 blur complete. writing to file.
 File saved
-
+cache hit ratio=1.00
 ```
 
 ## Scalar source code:
@@ -292,18 +290,18 @@ int main(int argC, char ** argV)
 
 	// n needs to be integer multiple of pageSize !!!!
 	const size_t n = width*height;
-	const size_t pageSize=512;
-	const int maxActivePagesPerGpu = 15;
+	const size_t pageSize=width;
+	const int maxActivePagesPerGpu = 7;
 
 	PcieBandwidthBenchmarker benchPci;
-	auto bw = benchPci.bestBandwidth(20);
+	auto bw = benchPci.bestBandwidth(13);
 	int tot = 0;
 	for(auto & e: bw)
 		tot+=e;
 	std::cout<<"total virtual gpus:"<<tot<<std::endl;
 	std::cout<<"RAM cache / Virtual Array ratio:"<<tot*pageSize*maxActivePagesPerGpu / ((double)n)<<std::endl;
-	VirtualMultiArray<Color> img(n,depot.requestGpus(),pageSize,maxActivePagesPerGpu,bw);
-	VirtualMultiArray<Color> img2(n,depot.requestGpus(),pageSize,maxActivePagesPerGpu,bw);
+	VirtualMultiArray<Color> img(n,depot.requestGpus(),pageSize,maxActivePagesPerGpu,bw,VirtualMultiArray<Color>::MemMult::UseDefault,true,true);
+	VirtualMultiArray<Color> img2(n,depot.requestGpus(),pageSize,maxActivePagesPerGpu,bw,VirtualMultiArray<Color>::MemMult::UseDefault,true,true);
 	std::cout<<"Starting cpu-compute on gpu-array"<<std::endl;
 
     #pragma omp parallel for num_threads(8) shared(img)
@@ -321,15 +319,15 @@ int main(int argC, char ** argV)
     // 2x blur
     try
 	{
-		const int tileX = 64;
-		const int tileY = 64;
+		const int tileX = 128;
+		const int tileY = 128;
 
 
 		CpuBenchmarker bench(n*54*sizeof(Color),"pixel stream for Gaussian Blur",n*54);
 
 
     	for(int i0y=0;i0y<height/tileY;i0y++)
-			#pragma omp parallel for num_threads(32) schedule(guided)
+			#pragma omp parallel for num_threads(16)
     		for(int i0x=0;i0x<width/tileX;i0x++)
 		{
     		const int i=i0y*tileY*width + i0x*tileX;
@@ -412,7 +410,7 @@ int main(int argC, char ** argV)
 
 
 		for(int i0y=0;i0y<height/tileY;i0y++)
-			#pragma omp parallel for num_threads(32) schedule(guided)
+			#pragma omp parallel for num_threads(16)
 			for(int i0x=0;i0x<width/tileX;i0x++)
 		{
 			const int i=i0y*tileY*width + i0x*tileX;
@@ -510,8 +508,8 @@ int main(int argC, char ** argV)
 	}
 	else std::cout << "Could not open the file";
 	std::cout<<"File saved"<<std::endl;
+	std::cout<<"cache hit ratio="<<img.getTotalCacheHitRatio()<<std::endl;
 	return 0;
 }
-
 
 ```
