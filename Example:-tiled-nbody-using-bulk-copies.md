@@ -23,7 +23,8 @@ int main()
 	std::cout<<"particles: "<< n <<std::endl;
 
 	GraphicsCardSupplyDepot depot;
-	VirtualMultiArray<float> xVir(n, depot.requestGpus(), 4000, 1,{5,15,10});
+	// last parameter=true to enable cache hit ratio query
+	VirtualMultiArray<float> xVir(n, depot.requestGpus(), 4000, 1,{5,15,10},VirtualMultiArray<float>::MemMult::UseDefault,true,true);
 	VirtualMultiArray<float> yVir(n, depot.requestGpus(), 4000, 1,{5,15,10});
 	VirtualMultiArray<float> zVir(n, depot.requestGpus(), 4000, 1,{5,15,10});
 	VirtualMultiArray<float> vxVir(n, depot.requestGpus(), 4000, 1,{5,15,10});
@@ -131,8 +132,10 @@ int main()
 		}
 	}
 
+	std::cout<<"cache hit ratio = "<<xVir.getTotalCacheHitRatio()<<std::endl;
 	return 0;
 }
+
 
 ```
 
@@ -142,12 +145,12 @@ Output with Ubuntu 18.04 LTS, g++-10, fx8150 3.6GHz (turbo off):
 ```
 simd width: 8
 particles: 320000
-init: 30201703 nanoseconds    
-mapped access for force-calc: 20695184462 nanoseconds     
-(bandwidth = 59376.13 MB/s)      
-(throughput = 0.20 nanoseconds per iteration) 
+init: 27506342 nanoseconds    
+mapped access for force-calc: 20963330247 nanoseconds     
+(bandwidth = 58616.64 MB/s)      (throughput = 0.20 nanoseconds per iteration) 
+cache hit ratio = 0.48
 ```
 
-Tiling sizes (500 registers tile + 4000 virtual array tile) are too much for just 16 registers of Bulldozer core. So it runs on L1 cache instead. Also 0.20 nanoseconds per force compute means **90 GFLOPS** performance. This is a reasonable nbody compute-performance for a non-turbo fx8150 without fitting a whole tile into 16 registers. Bandwidth value shows input x,y,z values of inner particle loop. For every particle, 12bytes (3x floats) are read from memory. Rest(such as fused-multiply-add registers) are not counted in this. When they are added, real bandwidth is 3x of the value, ~180GB/s for this sample and looks like a combination of L1 bandwidth + register bandwidth (some iterations might have been cached by compiler's optimizations).
+Tiling sizes (500 registers tile + 4000 virtual array tile) are too much for just 16 registers of Bulldozer core. So it runs on L1 cache instead. Also 0.20 nanoseconds per force compute means **90 GFLOPS** performance. This is a reasonable nbody compute-performance for a non-turbo fx8150 without fitting a whole tile into 16 registers. Bandwidth value shows input x,y,z values of inner particle loop. For every particle, 12bytes (3x floats) are read from memory. Rest(such as fused-multiply-add registers) are not counted in this. When they are added, real bandwidth is 3x of the value, ~180GB/s for this sample and looks like a combination of L1 bandwidth + register bandwidth (some iterations might have been cached by compiler's optimizations) + 48% cache hit ratio related pcie latency.
 
 For OpenMP parallelization,  num_threads(32) was used instead of default 8 threads, because each thread does i/o between RAM and VRAM and waiting for i/o completion takes more time than a context-switch when tile size 4000 elements or greater.
