@@ -155,7 +155,7 @@ Tiling sizes (500 registers tile + 4000 virtual array tile) are too much for jus
 
 For OpenMP parallelization,  num_threads(32) was used instead of default 8 threads, because each thread does i/o between RAM and VRAM and waiting for i/o completion takes more time than a context-switch when tile size 4000 elements or greater.
 
-With 2 pages per LRU (```depot.requestGpus(), 4000, **2**,{5,15,10} ```):
+With 2 pages per LRU (```depot.requestGpus(), 4000, 2 /* 2 pages per LRU  */,{5 /* 5-way LRU for gpu1*/,15 /* 15-way LRU for gpu 2*/,10} ```):
 ```
 simd width: 8
 particles: 320000
