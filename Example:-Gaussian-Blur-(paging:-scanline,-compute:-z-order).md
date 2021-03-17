@@ -8,13 +8,14 @@ Recursive Z-order pattern (by scalar get/set methods of virtual array) to use LR
 
 Resolution: 1024x1024
 ```
-total virtual gpus:283
-RAM cache / Virtual Array ratio:0.518188
+total virtual gpus:281
+RAM cache / Virtual Array ratio:0.514526
 Starting cpu-compute on gpu-array
 mandelbrot compute finished. starting gaussian blur.
-pixel stream for Gaussian Blur: 1423880581 nanoseconds     (bandwidth = 159.07 MB/s)      (throughput = 25.15 nanoseconds per iteration) 
+pixel stream for Gaussian Blur: 1332015525 nanoseconds     (bandwidth = 170.04 MB/s)      (throughput = 23.52 nanoseconds per iteration) 
 blur complete. writing to file.
 File saved
+cache hit ratio=1.00
 ```
 
 # Tiled:
@@ -130,8 +131,8 @@ int main(int argC, char ** argV)
 		tot+=e;
 	std::cout<<"total virtual gpus:"<<tot<<std::endl;
 	std::cout<<"RAM cache / Virtual Array ratio:"<<tot*pageSize*maxActivePagesPerGpu / ((double)n)<<std::endl;
-	VirtualMultiArray<Color> img(n,depot.requestGpus(),pageSize,maxActivePagesPerGpu,bw);
-	VirtualMultiArray<Color> img2(n,depot.requestGpus(),pageSize,maxActivePagesPerGpu,bw);
+	VirtualMultiArray<Color> img(n,depot.requestGpus(),pageSize,maxActivePagesPerGpu,bw,VirtualMultiArray<Color>::MemMult::UseDefault,true,true);
+	VirtualMultiArray<Color> img2(n,depot.requestGpus(),pageSize,maxActivePagesPerGpu,bw,VirtualMultiArray<Color>::MemMult::UseDefault,true,true);
 	std::cout<<"Starting cpu-compute on gpu-array"<<std::endl;
 
     #pragma omp parallel for num_threads(8) shared(img)
@@ -163,7 +164,7 @@ int main(int argC, char ** argV)
 	{
 		CpuBenchmarker bench(n*54*sizeof(Color),"pixel stream for Gaussian Blur",n*54);
 
-		#pragma omp parallel for num_threads(32) schedule(guided)
+		#pragma omp parallel for num_threads(64)
     	for(int i=0;i<n;i++)
 		{
 			auto center = img.get(zOrder[i]);
@@ -181,7 +182,7 @@ int main(int argC, char ** argV)
 			img2.set(zOrder[i],center);
 		}
 
-		#pragma omp parallel for num_threads(32) schedule(guided)
+		#pragma omp parallel for num_threads(64)
 		for(int i=0;i<n;i++)
 		{
 			auto center = img2.get(zOrder[i]);
@@ -214,8 +215,10 @@ int main(int argC, char ** argV)
 	}
 	else std::cout << "Could not open the file";
 	std::cout<<"File saved"<<std::endl;
+	std::cout<<"cache hit ratio="<<img.getTotalCacheHitRatio()<<std::endl;
 	return 0;
 }
+
 
 ```
 
