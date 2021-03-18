@@ -8,11 +8,11 @@ Recursive Z-order pattern (by scalar get/set methods of virtual array) to use LR
 
 Resolution: 1024x1024
 ```
-total virtual gpus:281
-RAM cache / Virtual Array ratio:0.514526
+total virtual gpus:278
+RAM cache / Virtual Array ratio:0.509033
 Starting cpu-compute on gpu-array
 mandelbrot compute finished. starting gaussian blur.
-pixel stream for Gaussian Blur: 1332015525 nanoseconds     (bandwidth = 170.04 MB/s)      (throughput = 23.52 nanoseconds per iteration) 
+pixel stream for Gaussian Blur: 1057027897 nanoseconds     (bandwidth = 214.27 MB/s)      (throughput = 18.67 nanoseconds per iteration) 
 blur complete. writing to file.
 File saved
 cache hit ratio=1.00
@@ -24,14 +24,15 @@ Non-z-order tiled image processing where each thread works on a tile of 128x128 
 
 Resolution: 2048x2048
 ```
-total virtual gpus:61
-RAM cache / Virtual Array ratio:0.208496
+total virtual gpus:59
+RAM cache / Virtual Array ratio:0.20166
 Starting cpu-compute on gpu-array
 mandelbrot compute finished. starting gaussian blur.
-pixel stream for Gaussian Blur: 807628179 nanoseconds     (bandwidth = 1121.77 MB/s)      (throughput = 3.57 nanoseconds per iteration) 
+pixel stream for Gaussian Blur: 794146138 nanoseconds     (bandwidth = 1140.81 MB/s)      (throughput = 3.51 nanoseconds per iteration) 
 blur complete. writing to file.
 File saved
 cache hit ratio=1.00
+
 ```
 
 ## Scalar source code:
@@ -123,16 +124,17 @@ int main(int argC, char ** argV)
 	const size_t n = width*height;
 	const size_t pageSize=128;
 	const int maxActivePagesPerGpu = 15;
-
-	PcieBandwidthBenchmarker benchPci;
-	auto bw = benchPci.bestBandwidth(60);
+	PcieBandwidthBenchmarker benchmarker;
+	std::vector<int> bw = benchmarker.bestBandwidth(60);
 	int tot = 0;
 	for(auto & e: bw)
 		tot+=e;
 	std::cout<<"total virtual gpus:"<<tot<<std::endl;
 	std::cout<<"RAM cache / Virtual Array ratio:"<<tot*pageSize*maxActivePagesPerGpu / ((double)n)<<std::endl;
-	VirtualMultiArray<Color> img(n,depot.requestGpus(),pageSize,maxActivePagesPerGpu,bw,VirtualMultiArray<Color>::MemMult::UseDefault,true,true);
-	VirtualMultiArray<Color> img2(n,depot.requestGpus(),pageSize,maxActivePagesPerGpu,bw,VirtualMultiArray<Color>::MemMult::UseDefault,true,true);
+
+	bool cacheHitRatioQueryEnable = true;
+	VirtualMultiArray<Color> img(n,depot.requestGpus(),pageSize,maxActivePagesPerGpu,bw,VirtualMultiArray<Color>::MemMult::UseDefault,true,cacheHitRatioQueryEnable);
+	VirtualMultiArray<Color> img2(n,depot.requestGpus(),pageSize,maxActivePagesPerGpu,bw,VirtualMultiArray<Color>::MemMult::UseDefault,true,cacheHitRatioQueryEnable);
 	std::cout<<"Starting cpu-compute on gpu-array"<<std::endl;
 
     #pragma omp parallel for num_threads(8) shared(img)
@@ -513,6 +515,5 @@ int main(int argC, char ** argV)
 	std::cout<<"File saved"<<std::endl;
 	std::cout<<"cache hit ratio="<<img.getTotalCacheHitRatio()<<std::endl;
 	return 0;
-}
-
+}   
 ```
