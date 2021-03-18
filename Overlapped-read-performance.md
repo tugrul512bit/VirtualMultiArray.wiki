@@ -215,24 +215,25 @@ preparing virtual array...
 initializing data...
 non-overlapped n = 104000000 bytes
 overlapped n x 1000 = 104000000000 bytes
-<overlapped> get() x n x 1000:    63346ms
+<overlapped> get() x n x 1000:    59841ms
 Cache hit ratio=0.999998
-<overlapped> readOnlyGetN() x n:    13649ms
+<overlapped> readOnlyGetN() x n:    13297ms
 Cache hit ratio=0.999499
-<overlapped> mappedReadWriteAccess() x n:    5481ms
+<overlapped> mappedReadWriteAccess() x n:    5128ms
 Cache hit ratio=0.999499
-<overlapped> mappedReadWriteAccess(userPtr) x n:    5105ms
+<overlapped> mappedReadWriteAccess(userPtr) x n:    5183ms
 Cache hit ratio=0.999499
-<overlapped, variable length> mappedReadWriteAccess() x n:    14725ms
+<overlapped, variable length> mappedReadWriteAccess() x n:    13793ms
 Cache hit ratio=0.999599
-<overlapped, variable length> mappedReadWriteAccess(userPtr) x n:    9507ms
+<overlapped, variable length> mappedReadWriteAccess(userPtr) x n:    9899ms
 Cache hit ratio=0.999599
-<non-overlapped> mappedReadWriteAccess(userPtr):    31.74ms
-Cache hit ratio=0.000100163
+<non-overlapped> mappedReadWriteAccess(userPtr):    30.46ms
+Cache hit ratio=0.000450134
+
 ```
 
 Mapping achieved best performance due to the aligned raw-pointer. For systems with memory fragmentation, userPtr mapping should work better due to re-using user-pointers.
 
-An overlapped mappedREadWriteAccess(userPtr) x n benchmark result of 3249ms (when CPU is at 3.6GHz) means (n=)1M times 1000-element scan and equals to 32GB/s.
+An ```<overlapped, variable length> mappedReadWriteAccess(userPtr) x n``` benchmark result of 3249ms (when CPU is at 3.6GHz) means (n=)1M times 1000-element scan and equals to 32GB/s.
 
 Non-overlapped part does not test the LRU cache but PCIE bandwidth.
