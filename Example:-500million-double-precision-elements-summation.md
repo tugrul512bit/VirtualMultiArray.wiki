@@ -69,8 +69,8 @@ int main(int argC, char ** argV)
 output:
 
 ```
-set: 5404040625 nanoseconds     (bandwidth = 740.19 MB/s)      (throughput = 10.81 nanoseconds per iteration) 
-get: 4882565902 nanoseconds     (bandwidth = 819.24 MB/s)      (throughput = 9.77 nanoseconds per iteration) 
+set: 5386726890 nanoseconds     (bandwidth = 742.57 MB/s)      (throughput = 10.77 nanoseconds per iteration) 
+get: 4758987500 nanoseconds     (bandwidth = 840.51 MB/s)      (throughput = 9.52 nanoseconds per iteration) 
 summation from 1 to 499999999: 124999999750000000.00
 cache hit ratio=1.00
 ```
