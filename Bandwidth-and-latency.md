@@ -4,9 +4,9 @@ Before getting into details, here is some benchmark data from development system
 
 * random read bandwidth (object size = 512kB, 64 threads): **6383 MB/s**
 
-* random write latency (object size = 8 bytes, 64 threads): **28334 nanoseconds**
+* random write latency (object size = 8 bytes, 64 threads): **28334 nanoseconds @ 2.1GHz, 21127 nanoseconds @ 3.6 GHz**
 
-* random read latency (object size = 8 bytes, 64 threads): **18347 nanoseconds**
+* random read latency (object size = 8 bytes, 64 threads): **18347 nanoseconds @ 2.1GHz, 14188 nanoseconds @ 3.6GHz**
 
 * RAM: 10600 MB/s (single channel ddr3 at 1333 MHz), ~80 nanoseconds latency
 
