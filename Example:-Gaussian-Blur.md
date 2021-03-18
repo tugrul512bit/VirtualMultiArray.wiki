@@ -20,7 +20,7 @@ cache hit ratio=1.00
 
 # Tiled:
 
-Non-z-order tiled image processing where each thread works on a tile of 64x64 pixels to minimize average page-lock latency by bulk-read operations and still benefit from least-recently-used caching.
+Non-z-order tiled image processing where each thread works on a tile of 128x128 pixels to minimize average page-lock latency by bulk-read operations and still benefit from least-recently-used caching.
 
 Resolution: 2048x2048
 ```
