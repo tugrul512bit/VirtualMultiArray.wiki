@@ -24,7 +24,7 @@ VirtualMultiArray<double> arr(n,depot.requestGpus(),pageSize,maxActivePagesPerGp
 #pragma omp parallel for
 for(size_t i=0;i<n;i++) 
 { 
-    arr[i]=(double)i;
+    arr.set(i,(double)i); // arr[i] = (double)i;
 }
 ```
 
